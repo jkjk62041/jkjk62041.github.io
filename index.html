@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image to embroidery file</title>
+<meta name="theme-color" content="#f4f6f6">
+<script>(function(){var m=null;try{m=localStorage.getItem('theme')}catch(e){}if(m!=='dark'&&m!=='light')m=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',m)})();</script>
+<style>
+:root{color-scheme:light;--bg:#f4f6f6;--card:#fff;--ink:#18211f;--mut:#5b6967;--line:#d5dcda;--acc:#0e6b62;--accT:#fff;--warn:#9a5b00;--ok:#1d7a3a}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121816;--card:#1b2321;--ink:#e6ede9;--mut:#9bada8;--line:#33403d;--acc:#5fc9b9;--accT:#08201c;--warn:#f0b457;--ok:#74d68f}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#121816;--card:#1b2321;--ink:#e6ede9;--mut:#9bada8;--line:#33403d;--acc:#5fc9b9;--accT:#08201c;--warn:#f0b457;--ok:#74d68f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:0 0 4px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.theme{width:auto;margin:0;padding:6px 14px;font-size:.85rem;white-space:nowrap}.sub{margin:0 0 20px;color:var(--mut);max-width:62ch}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{font-size:1rem;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+h2 b{background:var(--acc);color:var(--accT);width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:.8rem}
+label{display:block;font-size:.88rem;margin:12px 0 4px}
+.v{float:right;color:var(--mut)}
+select,input[type=range]{width:100%}
+select{font:inherit;font-size:.92rem;padding:7px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.dz{display:block;border:2px dashed var(--line);border-radius:8px;padding:22px 12px;text-align:center;cursor:pointer;margin:0}
+.dz:hover,.dz.over,.dz:focus-within{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.dz strong{display:block;font-size:.95rem;word-break:break-all}.dz span{font-size:.82rem;color:var(--mut)}
+.sr{position:absolute;width:1px;height:1px;opacity:0}
+.hint{font-size:.82rem;color:var(--mut);margin:8px 0 0}
+details summary{cursor:pointer;font-weight:600;font-size:.95rem}
+button{font:inherit;font-weight:600;font-size:.95rem;padding:10px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--accT);cursor:pointer;width:100%;margin-top:10px}
+button.sec{background:transparent;color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;gap:6px;max-width:520px;margin:0 auto 10px}.tabs button{flex:1;width:auto;margin:0;background:transparent;color:var(--acc);padding:8px 10px}.tabs button[aria-pressed=true]{background:var(--acc);color:var(--accT)}
+#stage{box-shadow:0 0 0 1px var(--line);aspect-ratio:1;width:100%;max-width:520px;background:#fff;border:1px solid var(--line);position:relative;margin:0 auto}
+#stage svg{width:100%;height:100%;display:block}#stage.st svg{display:none}
+#sc{position:absolute;inset:0;width:100%;height:100%;display:none}#stage.st #sc{display:block}
+#hoop{position:absolute;inset:0;pointer-events:none;border:2px dashed #c0392b}
+.chkl{display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--mut);margin:6px 0 0}.chkl input{width:16px;height:16px;margin:0}
+.szrow{display:flex;align-items:center;gap:8px;margin-top:6px}.szrow label{margin:0;white-space:nowrap}.szrow input{width:90px;font:inherit;padding:6px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.szrow button{margin:0 0 0 auto;width:auto;padding:6px 12px;font-size:.85rem}
+#cs{display:flex;gap:10px}#cs[hidden]{display:none}#cs input{width:100%;font:inherit;padding:6px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#empty{position:absolute;inset:0;display:grid;place-items:center;color:#6b7473;font-size:.92rem;text-align:center;padding:24px}#empty[hidden]{display:none}
+#sw{max-width:520px;margin:12px auto 0}#sw .tabs{margin:10px 0 0}
+#msg{font-size:.88rem;color:var(--mut);margin:10px 0 0;min-height:1.3em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.stat{background:var(--bg);border-radius:6px;padding:8px 10px}.stat b{display:block;font-size:1.1rem}.stat span{font-size:.78rem;color:var(--mut)}
+.note{font-size:.88rem;margin:10px 0 0}.warn{color:var(--warn)}.ok{color:var(--ok)}
+#pal{display:grid;gap:8px;margin-top:6px}
+.th{display:flex;align-items:center;gap:10px}.th input{width:42px;height:32px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
+.th code{color:var(--mut);font-size:.82rem}.th .mini{margin:0 0 0 auto;width:auto;padding:3px 10px;font-size:.78rem}
+</style></head><body><main>
+<div class="top"><h1>Image to embroidery file</h1><button id="th" class="sec theme" type="button" aria-pressed="false">Dark mode</button></div>
+<p class="sub">Turn any picture into a clean, ready-to-stitch PES file for your hoop size. Add an image, pick a style, check the stitch preview, then download.</p>
+<div class="grid">
+<div>
+<section class="panel"><h2><b>1</b> Add your image</h2>
+<label class="dz" id="dz" style="font-size:1rem"><input id="f" type="file" accept="image/*" class="sr"><strong id="fn">Drop an image here, paste one, or click to choose</strong><span>PNG, JPG, GIF, WebP, BMP or SVG</span></label>
+</section>
+<section class="panel"><h2><b>2</b> Pick a style</h2>
+<label for="hs" style="margin-top:0">Hoop size (machine stitch area)</label>
+<select id="hs"><option value="100x100" selected>4 x 4 in: 100 x 100 mm</option><option value="130x180">5 x 7 in: 130 x 180 mm</option><option value="150x250">6 x 10 in: 150 x 250 mm</option><option value="200x300">8 x 12 in: 200 x 300 mm</option><option value="241x356">9.5 x 14 in: 241 x 356 mm</option><option value="110x110">Magnetic 5.5 in square: 110 x 110 mm</option><option value="145x145">Magnetic 6.5 in square: 145 x 145 mm</option><option value="140x140">Janome 140 x 140 mm</option><option value="200x200">Janome 200 x 200 mm</option><option value="160x260">Baby Lock Flare: 160 x 260 mm</option><option value="custom">Custom size...</option></select>
+<div id="cs" hidden><div><label for="hw">Width (mm)</label><input id="hw" type="number" min="40" max="400" value="100"></div><div><label for="hh">Height (mm)</label><input id="hh" type="number" min="40" max="400" value="100"></div></div>
+<p class="hint">Use your machine's stitch area, which is a little smaller than the hoop label. The design keeps clear space inside the dashed red line.</p>
+<label for="ds">Design size <span class="v" id="dsv"></span></label><input id="ds" type="range" min="10" max="100" value="100">
+<div class="szrow"><label for="dw">Width (mm)</label><input id="dw" type="number" min="5" max="400" step="1"><button id="dfit" class="sec" type="button">Fit hoop</button></div>
+<label for="pre">What kind of image is it?</label>
+<select id="pre"><option value="auto" selected>Auto (recommended)</option><option value="logo">Logo or flat artwork</option><option value="art">Detailed illustration</option><option value="text">Text or line art</option><option value="photo">Photo (simplified)</option></select>
+<label for="bgm">Background</label>
+<select id="bgm"><option value="edge" selected>Remove it (recommended)</option><option value="keep">Keep it and stitch it</option><option value="all">Remove every area of that color</option></select>
+<p class="hint">Embroidery can't show smooth shading, so photos become flat color areas.</p>
+</section>
+<details class="panel"><summary>Fine-tune (optional)</summary>
+<label for="nc">Thread colors <span class="v" id="ncv"></span></label><input id="nc" type="range" min="2" max="24" value="16">
+<label class="chkl" for="nca"><input id="nca" type="checkbox" checked> Choose the number automatically (recommended)</label>
+<label for="sm">Smallest detail to keep <span class="v" id="smv"></span></label><input id="sm" type="range" min="0" max="40" value="5">
+<label for="sp">Edge smoothing <span class="v" id="spv"></span></label><input id="sp" type="range" min="1" max="3" value="1">
+<label for="bt">Background tolerance <span class="v" id="btv"></span></label><input id="bt" type="range" min="2" max="80" value="25">
+<label for="mg">Space around the design <span class="v" id="mgv"></span></label><input id="mg" type="range" min="0" max="15" value="6">
+<label for="gp">Stitch density</label><select id="gp"><option value="3">Fine (0.3 mm rows)</option><option value="4" selected>Standard (0.4 mm rows)</option><option value="5">Light (0.5 mm rows)</option></select>
+<label for="ol">Edges and outlines</label><select id="ol"><option value="all" selected>Crisp edges on every shape (recommended)</option><option value="auto">Only around thin lines</option><option value="off">Off</option></select>
+<label for="jl">Jumps and trims</label><select id="jl"><option value="auto" selected>Automatic (recommended)</option><option value="20">Cleanest look (trim gaps over 2 mm)</option><option value="40">Balanced (4 mm)</option><option value="80">Fewer trims (8 mm)</option><option value="150">Fewest trims (15 mm)</option></select>
+<label for="q">Tracing detail</label><select id="q"><option value="1000" selected>High (up to 0.1 mm)</option><option value="500">Standard (0.2 mm, faster)</option></select>
+<button id="rs" class="sec">Reset to this style</button>
+</details>
+</div>
+<div>
+<div class="tabs"><button id="t1" aria-pressed="false">Shapes</button><button id="t2" aria-pressed="true">Stitch preview</button></div>
+<div id="stage" class="st"><div id="empty">Add an image and your stitch preview will appear here.<br>The dashed red line is the edge of your stitch area.</div><div id="hoop"></div><canvas id="sc" width="1000" height="1000"></canvas></div>
+<div id="sw"><label for="sl" style="margin-top:0">Stitches shown <span class="v" id="slv"></span></label><input id="sl" type="range" min="0" max="1" value="1"><div class="tabs"><button id="pl">Play stitch-out</button><button id="jp" aria-pressed="false">Show jumps</button></div></div>
+<section class="panel" style="margin-top:16px"><h2>Thread colors</h2><p class="hint" style="margin:0 0 8px">Click a color to change it. Thread 1 is stitched first. The preview, the SVG and the PES file all use your colors.</p><div id="pal"><p class="hint">Colors appear here after you add an image.</p></div><button id="rc" class="sec">Reset all colors</button></section>
+<section class="panel"><h2>Quality check</h2><div id="rep"><p class="note" style="margin:0">Waiting for an image.</p></div></section>
+<section class="panel"><h2><b>3</b> Download</h2>
+<label for="fmt" style="margin-top:0">File type for your machine</label>
+<select id="fmt"><option value="pes" selected>PES: Brother, Baby Lock</option><option value="dst">DST: Tajima, Barudan, SWF, Ricoma, most commercial machines</option><option value="jef">JEF: Janome, Elna</option><option value="exp">EXP: Bernina, Melco</option></select>
+<p class="hint" id="fmth"></p>
+<button id="pes" disabled>Download PES file</button>
+<button id="dl" class="sec" disabled>Download SVG (for Hatch, Wilcom, Ink/Stitch)</button>
+<div id="msg" role="status">Choose an image to begin.</div></section>
+</div></div></main>
+<script>/*
+	imagetracer.js version 1.2.6
+	Simple raster image tracer and vectorizer written in JavaScript.
+	andras@jankovics.net
+*/
+
+/*
+
+The Unlicense / PUBLIC DOMAIN
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to http://unlicense.org/
+
+*/
+
+(function(){ 'use strict';
+
+function ImageTracer(){
+	var _this = this;
+
+	this.versionnumber = '1.2.6',
+	
+	////////////////////////////////////////////////////////////
+	//
+	//  API
+	//
+	////////////////////////////////////////////////////////////
+	
+	// Loading an image from a URL, tracing when loaded,
+	// then executing callback with the scaled svg string as argument
+	this.imageToSVG = function( url, callback, options ){
+		options = _this.checkoptions(options);
+		// loading image, tracing and callback
+		_this.loadImage(
+			url,
+			function(canvas){
+				callback(
+					_this.imagedataToSVG( _this.getImgdata(canvas), options )
+				);
+			},
+			options
+		);
+	},// End of imageToSVG()
+	
+	// Tracing imagedata, then returning the scaled svg string
+	this.imagedataToSVG = function( imgd, options ){
+		options = _this.checkoptions(options);
+		// tracing imagedata
+		var td = _this.imagedataToTracedata( imgd, options );
+		// returning SVG string
+		return _this.getsvgstring(td, options);
+	},// End of imagedataToSVG()
+	
+	// Loading an image from a URL, tracing when loaded,
+	// then executing callback with tracedata as argument
+	this.imageToTracedata = function( url, callback, options ){
+		options = _this.checkoptions(options);
+		// loading image, tracing and callback
+		_this.loadImage(
+				url,
+				function(canvas){
+					callback(
+						_this.imagedataToTracedata( _this.getImgdata(canvas), options )
+					);
+				},
+				options
+		);
+	},// End of imageToTracedata()
+	
+	// Tracing imagedata, then returning tracedata (layers with paths, palette, image size)
+	this.imagedataToTracedata = function( imgd, options ){
+		options = _this.checkoptions(options);
+		
+		// 1. Color quantization
+		var ii = _this.colorquantization( imgd, options );
+		
+		if(options.layering === 0){// Sequential layering
+			
+			// create tracedata object
+			var tracedata = {
+				layers : [],
+				palette : ii.palette,
+				width : ii.array[0].length-2,
+				height : ii.array.length-2
+			};
+			
+			// Loop to trace each color layer
+			for(var colornum=0; colornum<ii.palette.length; colornum++){
+				
+				// layeringstep -> pathscan -> internodes -> batchtracepaths
+				var tracedlayer =
+					_this.batchtracepaths(
+							
+						_this.internodes(
+								
+							_this.pathscan(
+								_this.layeringstep( ii, colornum ),
+								options.pathomit
+							),
+							
+							options
+							
+						),
+						
+						options.ltres,
+						options.qtres
+						
+					);
+				
+				// adding traced layer
+				tracedata.layers.push(tracedlayer);
+				
+			}// End of color loop
+			
+		}else{// Parallel layering
+			// 2. Layer separation and edge detection
+			var ls = _this.layering( ii );
+			
+			// Optional edge node visualization
+			if(options.layercontainerid){ _this.drawLayers( ls, _this.specpalette, options.scale, options.layercontainerid ); }
+			
+			// 3. Batch pathscan
+			var bps = _this.batchpathscan( ls, options.pathomit );
+			
+			// 4. Batch interpollation
+			var bis = _this.batchinternodes( bps, options );
+			
+			// 5. Batch tracing and creating tracedata object
+			var tracedata = {
+				layers : _this.batchtracelayers( bis, options.ltres, options.qtres ),
+				palette : ii.palette,
+				width : imgd.width,
+				height : imgd.height
+			};
+			
+		}// End of parallel layering
+		
+		// return tracedata
+		return tracedata;
+		
+	},// End of imagedataToTracedata()
+	
+	this.optionpresets = {
+		'default': {
+			
+			// Tracing
+			corsenabled : false,
+			ltres : 1,
+			qtres : 1,
+			pathomit : 8,
+			rightangleenhance : true,
+			
+			// Color quantization
+			colorsampling : 2,
+			numberofcolors : 16,
+			mincolorratio : 0,
+			colorquantcycles : 3,
+			
+			// Layering method
+			layering : 0,
+			
+			// SVG rendering
+			strokewidth : 1,
+			linefilter : false,
+			scale : 1,
+			roundcoords : 1,
+			viewbox : false,
+			desc : false,
+			lcpr : 0,
+			qcpr : 0,
+			
+			// Blur
+			blurradius : 0,
+			blurdelta : 20
+			
+		},
+		'posterized1': { colorsampling:0, numberofcolors:2 },
+		'posterized2': { numberofcolors:4, blurradius:5 },
+		'curvy': { ltres:0.01, linefilter:true, rightangleenhance:false },
+		'sharp': { qtres:0.01, linefilter:false },
+		'detailed': { pathomit:0, roundcoords:2, ltres:0.5, qtres:0.5, numberofcolors:64 },
+		'smoothed': { blurradius:5, blurdelta: 64 },
+		'grayscale': { colorsampling:0, colorquantcycles:1, numberofcolors:7 },
+		'fixedpalette': { colorsampling:0, colorquantcycles:1, numberofcolors:27 },
+		'randomsampling1': { colorsampling:1, numberofcolors:8 },
+		'randomsampling2': { colorsampling:1, numberofcolors:64 },
+		'artistic1': { colorsampling:0, colorquantcycles:1, pathomit:0, blurradius:5, blurdelta: 64, ltres:0.01, linefilter:true, numberofcolors:16, strokewidth:2 },
+		'artistic2': { qtres:0.01, colorsampling:0, colorquantcycles:1, numberofcolors:4, strokewidth:0 },
+		'artistic3': { qtres:10, ltres:10, numberofcolors:8 },
+		'artistic4': { qtres:10, ltres:10, numberofcolors:64, blurradius:5, blurdelta: 256, strokewidth:2 },
+		'posterized3': { ltres: 1, qtres: 1, pathomit: 20, rightangleenhance: true, colorsampling: 0, numberofcolors: 3,
+			mincolorratio: 0, colorquantcycles: 3, blurradius: 3, blurdelta: 20, strokewidth: 0, linefilter: false,
+			roundcoords: 1, pal: [ { r: 0, g: 0, b: 100, a: 255 }, { r: 255, g: 255, b: 255, a: 255 } ] }
+	},// End of optionpresets
+	
+	// creating options object, setting defaults for missing values
+	this.checkoptions = function(options){
+		options = options || {};
+		// Option preset
+		if(typeof options === 'string'){
+			options = options.toLowerCase();
+			if( _this.optionpresets[options] ){ options = _this.optionpresets[options]; }else{ options = {}; }
+		}
+		// Defaults
+		var ok = Object.keys(_this.optionpresets['default']);
+		for(var k=0; k<ok.length; k++){
+			if(!options.hasOwnProperty(ok[k])){ options[ok[k]] = _this.optionpresets['default'][ok[k]]; }
+		}
+		// options.pal is not defined here, the custom palette should be added externally: options.pal = [ { 'r':0, 'g':0, 'b':0, 'a':255 }, {...}, ... ];
+		// options.layercontainerid is not defined here, can be added externally: options.layercontainerid = 'mydiv'; ... <div id="mydiv"></div>
+		return options;
+	},// End of checkoptions()
+	
+	////////////////////////////////////////////////////////////
+	//
+	//  Vectorizing functions
+	//
+	////////////////////////////////////////////////////////////
+	
+	// 1. Color quantization
+	// Using a form of k-means clustering repeatead options.colorquantcycles times. http://en.wikipedia.org/wiki/Color_quantization
+	this.colorquantization = function( imgd, options ){
+		var arr = [], idx=0, cd,cdl,ci, paletteacc = [], pixelnum = imgd.width * imgd.height, i, j, k, cnt, palette;
+		
+		// imgd.data must be RGBA, not just RGB
+		if( imgd.data.length < pixelnum * 4 ){
+			var newimgddata = new Uint8ClampedArray(pixelnum * 4);
+			for(var pxcnt = 0; pxcnt < pixelnum ; pxcnt++){
+				newimgddata[pxcnt*4  ] = imgd.data[pxcnt*3  ];
+				newimgddata[pxcnt*4+1] = imgd.data[pxcnt*3+1];
+				newimgddata[pxcnt*4+2] = imgd.data[pxcnt*3+2];
+				newimgddata[pxcnt*4+3] = 255;
+			}
+			imgd.data = newimgddata;
+		}// End of RGBA imgd.data check
+		
+		// Filling arr (color index array) with -1
+		for( j=0; j<imgd.height+2; j++ ){ arr[j]=[]; for(i=0; i<imgd.width+2 ; i++){ arr[j][i] = -1; } }
+		
+		// Use custom palette if pal is defined or sample / generate custom length palette
+		if(options.pal){
+			palette = options.pal;
+		}else if(options.colorsampling === 0){
+			palette = _this.generatepalette(options.numberofcolors);
+		}else if(options.colorsampling === 1){
+			palette = _this.samplepalette( options.numberofcolors, imgd );
+		}else{
+			palette = _this.samplepalette2( options.numberofcolors, imgd );
+		}
+		
+		// Selective Gaussian blur preprocessing
+		if( options.blurradius > 0 ){ imgd = _this.blur( imgd, options.blurradius, options.blurdelta ); }
+		
+		// Repeat clustering step options.colorquantcycles times
+		for( cnt=0; cnt < options.colorquantcycles; cnt++ ){
+			
+			// Average colors from the second iteration
+			if(cnt>0){
+				// averaging paletteacc for palette
+				for( k=0; k < palette.length; k++ ){
+					
+					// averaging
+					if( paletteacc[k].n > 0 ){
+						palette[k] = {  r: Math.floor( paletteacc[k].r / paletteacc[k].n ),
+										g: Math.floor( paletteacc[k].g / paletteacc[k].n ),
+										b: Math.floor( paletteacc[k].b / paletteacc[k].n ),
+										a:  Math.floor( paletteacc[k].a / paletteacc[k].n ) };
+					}
+					
+					// Randomizing a color, if there are too few pixels and there will be a new cycle
+					if( ( paletteacc[k].n/pixelnum < options.mincolorratio ) && ( cnt < options.colorquantcycles-1 ) ){
+						palette[k] = {  r: Math.floor(Math.random()*255),
+										g: Math.floor(Math.random()*255),
+										b: Math.floor(Math.random()*255),
+										a: Math.floor(Math.random()*255) };
+					}
+					
+				}// End of palette loop
+			}// End of Average colors from the second iteration
+			
+			// Reseting palette accumulator for averaging
+			for( i=0; i < palette.length; i++ ){ paletteacc[i] = { r:0, g:0, b:0, a:0, n:0 }; }
+			
+			// loop through all pixels
+			for( j=0; j < imgd.height; j++ ){
+				for( i=0; i < imgd.width; i++ ){
+					
+					// pixel index
+					idx = (j*imgd.width+i)*4;
+					
+					// find closest color from palette by measuring (rectilinear) color distance between this pixel and all palette colors
+					ci=0; cdl = 1024; // 4 * 256 is the maximum RGBA distance
+					for( k=0; k<palette.length; k++ ){
+						
+						// In my experience, https://en.wikipedia.org/wiki/Rectilinear_distance works better than https://en.wikipedia.org/wiki/Euclidean_distance
+						cd = Math.abs(palette[k].r-imgd.data[idx]) + Math.abs(palette[k].g-imgd.data[idx+1]) + Math.abs(palette[k].b-imgd.data[idx+2]) + Math.abs(palette[k].a-imgd.data[idx+3]);
+						
+						// Remember this color if this is the closest yet
+						if(cd<cdl){ cdl = cd; ci = k; }
+						
+					}// End of palette loop
+					
+					// add to palettacc
+					paletteacc[ci].r += imgd.data[idx  ];
+					paletteacc[ci].g += imgd.data[idx+1];
+					paletteacc[ci].b += imgd.data[idx+2];
+					paletteacc[ci].a += imgd.data[idx+3];
+					paletteacc[ci].n++;
+					
+					// update the indexed color array
+					arr[j+1][i+1] = ci;
+					
+				}// End of i loop
+			}// End of j loop
+			
+		}// End of Repeat clustering step options.colorquantcycles times
+		
+		return { array:arr, palette:palette };
+		
+	},// End of colorquantization()
+	
+	// Sampling a palette from imagedata
+	this.samplepalette = function( numberofcolors, imgd ){
+		var idx, palette=[];
+		for(var i=0; i<numberofcolors; i++){
+			idx = Math.floor( Math.random() * imgd.data.length / 4 ) * 4;
+			palette.push({ r:imgd.data[idx  ], g:imgd.data[idx+1], b:imgd.data[idx+2], a:imgd.data[idx+3] });
+		}
+		return palette;
+	},// End of samplepalette()
+	
+	// Deterministic sampling a palette from imagedata: rectangular grid
+	this.samplepalette2 = function( numberofcolors, imgd ){
+		var idx, palette=[], ni = Math.ceil(Math.sqrt(numberofcolors)), nj = Math.ceil(numberofcolors/ni),
+			vx = imgd.width / (ni+1), vy = imgd.height / (nj+1);
+		for(var j=0; j<nj; j++){
+			for(var i=0; i<ni; i++){
+				if(palette.length === numberofcolors){
+					break;
+				}else{
+					idx = Math.floor( ((j+1)*vy) * imgd.width + ((i+1)*vx) ) * 4;
+					palette.push( { r:imgd.data[idx], g:imgd.data[idx+1], b:imgd.data[idx+2], a:imgd.data[idx+3] } );
+				}
+			}
+		}
+		return palette;
+	},// End of samplepalette2()
+	
+	// Generating a palette with numberofcolors
+	this.generatepalette = function(numberofcolors){
+		var palette = [], rcnt, gcnt, bcnt;
+		if(numberofcolors<8){
+			
+			// Grayscale
+			var graystep = Math.floor(255/(numberofcolors-1));
+			for(var i=0; i<numberofcolors; i++){ palette.push({ r:i*graystep, g:i*graystep, b:i*graystep, a:255 }); }
+			
+		}else{
+			
+			// RGB color cube
+			var colorqnum = Math.floor(Math.pow(numberofcolors, 1/3)), // Number of points on each edge on the RGB color cube
+				colorstep = Math.floor(255/(colorqnum-1)), // distance between points
+				rndnum = numberofcolors - colorqnum*colorqnum*colorqnum; // number of random colors
+			
+			for(rcnt=0; rcnt<colorqnum; rcnt++){
+				for(gcnt=0; gcnt<colorqnum; gcnt++){
+					for(bcnt=0; bcnt<colorqnum; bcnt++){
+						palette.push( { r:rcnt*colorstep, g:gcnt*colorstep, b:bcnt*colorstep, a:255 } );
+					}// End of blue loop
+				}// End of green loop
+			}// End of red loop
+			
+			// Rest is random
+			for(rcnt=0; rcnt<rndnum; rcnt++){ palette.push({ r:Math.floor(Math.random()*255), g:Math.floor(Math.random()*255), b:Math.floor(Math.random()*255), a:Math.floor(Math.random()*255) }); }
+
+		}// End of numberofcolors check
+		
+		return palette;
+	},// End of generatepalette()
+		
+	// 2. Layer separation and edge detection
+	// Edge node types ( ▓: this layer or 1; ░: not this layer or 0 )
+	// 12  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓
+	// 48  ░░  ░░  ░░  ░░  ░▓  ░▓  ░▓  ░▓  ▓░  ▓░  ▓░  ▓░  ▓▓  ▓▓  ▓▓  ▓▓
+	//     0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15
+	this.layering = function(ii){
+		// Creating layers for each indexed color in arr
+		var layers = [], val=0, ah = ii.array.length, aw = ii.array[0].length, n1,n2,n3,n4,n5,n6,n7,n8, i, j, k;
+		
+		// Create layers
+		for(k=0; k<ii.palette.length; k++){
+			layers[k] = [];
+			for(j=0; j<ah; j++){
+				layers[k][j] = [];
+				for(i=0; i<aw; i++){
+					layers[k][j][i]=0;
+				}
+			}
+		}
+		
+		// Looping through all pixels and calculating edge node type
+		for(j=1; j<ah-1; j++){
+			for(i=1; i<aw-1; i++){
+				
+				// This pixel's indexed color
+				val = ii.array[j][i];
+				
+				// Are neighbor pixel colors the same?
+				n1 = ii.array[j-1][i-1]===val ? 1 : 0;
+				n2 = ii.array[j-1][i  ]===val ? 1 : 0;
+				n3 = ii.array[j-1][i+1]===val ? 1 : 0;
+				n4 = ii.array[j  ][i-1]===val ? 1 : 0;
+				n5 = ii.array[j  ][i+1]===val ? 1 : 0;
+				n6 = ii.array[j+1][i-1]===val ? 1 : 0;
+				n7 = ii.array[j+1][i  ]===val ? 1 : 0;
+				n8 = ii.array[j+1][i+1]===val ? 1 : 0;
+				
+				// this pixel's type and looking back on previous pixels
+				layers[val][j+1][i+1] = 1 + n5 * 2 + n8 * 4 + n7 * 8 ;
+				if(!n4){ layers[val][j+1][i  ] = 0 + 2 + n7 * 4 + n6 * 8 ; }
+				if(!n2){ layers[val][j  ][i+1] = 0 + n3*2 + n5 * 4 + 8 ; }
+				if(!n1){ layers[val][j  ][i  ] = 0 + n2*2 + 4 + n4 * 8 ; }
+				
+			}// End of i loop
+		}// End of j loop
+		
+		return layers;
+	},// End of layering()
+	
+	// 2. Layer separation and edge detection
+	// Edge node types ( ▓: this layer or 1; ░: not this layer or 0 )
+	// 12  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓
+	// 48  ░░  ░░  ░░  ░░  ░▓  ░▓  ░▓  ░▓  ▓░  ▓░  ▓░  ▓░  ▓▓  ▓▓  ▓▓  ▓▓
+	//     0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15
+	this.layeringstep = function(ii,cnum){
+		// Creating layers for each indexed color in arr
+		var layer = [], val=0, ah = ii.array.length, aw = ii.array[0].length, n1,n2,n3,n4,n5,n6,n7,n8, i, j, k;
+		
+		// Create layer
+		for(j=0; j<ah; j++){
+			layer[j] = [];
+			for(i=0; i<aw; i++){
+				layer[j][i]=0;
+			}
+		}
+		
+		// Looping through all pixels and calculating edge node type
+		for(j=1; j<ah; j++){
+			for(i=1; i<aw; i++){
+				layer[j][i] =
+					( ii.array[j-1][i-1]===cnum ? 1 : 0 ) +
+					( ii.array[j-1][i]===cnum ? 2 : 0 ) +
+					( ii.array[j][i-1]===cnum ? 8 : 0 ) +
+					( ii.array[j][i]===cnum ? 4 : 0 )
+				;
+			}// End of i loop
+		}// End of j loop
+			
+		return layer;
+	},// End of layeringstep()
+	
+	// Point in polygon test
+	this.pointinpoly = function( p, pa ){
+		var isin=false;
+
+		for(var i=0,j=pa.length-1; i<pa.length; j=i++){
+			isin =
+				( ((pa[i].y > p.y) !== (pa[j].y > p.y)) && (p.x < (pa[j].x - pa[i].x) * (p.y - pa[i].y) / (pa[j].y - pa[i].y) + pa[i].x) )
+				? !isin : isin;
+		}
+
+		return isin;
+	},
+	
+	// Lookup tables for pathscan
+	// pathscan_combined_lookup[ arr[py][px] ][ dir ] = [nextarrpypx, nextdir, deltapx, deltapy];
+	this.pathscan_combined_lookup = [
+		[[-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1]],// arr[py][px]===0 is invalid
+		[[ 0, 1, 0,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [ 0, 2,-1, 0]],
+		[[-1,-1,-1,-1], [-1,-1,-1,-1], [ 0, 1, 0,-1], [ 0, 0, 1, 0]],
+		[[ 0, 0, 1, 0], [-1,-1,-1,-1], [ 0, 2,-1, 0], [-1,-1,-1,-1]],
+		
+		[[-1,-1,-1,-1], [ 0, 0, 1, 0], [ 0, 3, 0, 1], [-1,-1,-1,-1]],
+		[[13, 3, 0, 1], [13, 2,-1, 0], [ 7, 1, 0,-1], [ 7, 0, 1, 0]],
+		[[-1,-1,-1,-1], [ 0, 1, 0,-1], [-1,-1,-1,-1], [ 0, 3, 0, 1]],
+		[[ 0, 3, 0, 1], [ 0, 2,-1, 0], [-1,-1,-1,-1], [-1,-1,-1,-1]],
+		
+		[[ 0, 3, 0, 1], [ 0, 2,-1, 0], [-1,-1,-1,-1], [-1,-1,-1,-1]],
+		[[-1,-1,-1,-1], [ 0, 1, 0,-1], [-1,-1,-1,-1], [ 0, 3, 0, 1]],
+		[[11, 1, 0,-1], [14, 0, 1, 0], [14, 3, 0, 1], [11, 2,-1, 0]],
+		[[-1,-1,-1,-1], [ 0, 0, 1, 0], [ 0, 3, 0, 1], [-1,-1,-1,-1]],
+		
+		[[ 0, 0, 1, 0], [-1,-1,-1,-1], [ 0, 2,-1, 0], [-1,-1,-1,-1]],
+		[[-1,-1,-1,-1], [-1,-1,-1,-1], [ 0, 1, 0,-1], [ 0, 0, 1, 0]],
+		[[ 0, 1, 0,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [ 0, 2,-1, 0]],
+		[[-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1]]// arr[py][px]===15 is invalid
+	],
+
+	// 3. Walking through an edge node array, discarding edge node types 0 and 15 and creating paths from the rest.
+	// Walk directions (dir): 0 > ; 1 ^ ; 2 < ; 3 v 
+	this.pathscan = function( arr, pathomit ){
+		var paths=[], pacnt=0, pcnt=0, px=0, py=0, w = arr[0].length, h = arr.length,
+			dir=0, pathfinished=true, holepath=false, lookuprow;
+		
+		for(var j=0; j<h; j++){
+			for(var i=0; i<w; i++){
+				if( (arr[j][i] == 4) || ( arr[j][i] == 11) ){ // Other values are not valid
+					
+					// Init
+					px = i; py = j;
+					paths[pacnt] = {};
+					paths[pacnt].points = [];
+					paths[pacnt].boundingbox = [px,py,px,py];
+					paths[pacnt].holechildren = [];
+					pathfinished = false;
+					pcnt=0;
+					holepath = (arr[j][i]==11);
+					dir = 1;
+
+					// Path points loop
+					while(!pathfinished){
+						
+						// New path point
+						paths[pacnt].points[pcnt] = {};
+						paths[pacnt].points[pcnt].x = px-1;
+						paths[pacnt].points[pcnt].y = py-1;
+						paths[pacnt].points[pcnt].t = arr[py][px];
+						
+						// Bounding box
+						if( (px-1) < paths[pacnt].boundingbox[0] ){ paths[pacnt].boundingbox[0] = px-1; }
+						if( (px-1) > paths[pacnt].boundingbox[2] ){ paths[pacnt].boundingbox[2] = px-1; }
+						if( (py-1) < paths[pacnt].boundingbox[1] ){ paths[pacnt].boundingbox[1] = py-1; }
+						if( (py-1) > paths[pacnt].boundingbox[3] ){ paths[pacnt].boundingbox[3] = py-1; }
+						
+						// Next: look up the replacement, direction and coordinate changes = clear this cell, turn if required, walk forward
+						lookuprow = _this.pathscan_combined_lookup[ arr[py][px] ][ dir ];
+						arr[py][px] = lookuprow[0]; dir = lookuprow[1]; px += lookuprow[2]; py += lookuprow[3];
+
+						// Close path
+						if( (px-1 === paths[pacnt].points[0].x ) && ( py-1 === paths[pacnt].points[0].y ) ){
+							pathfinished = true;
+							
+							// Discarding paths shorter than pathomit
+							if( paths[pacnt].points.length < pathomit ){
+								paths.pop();
+							}else{
+							
+								paths[pacnt].isholepath = holepath ? true : false;
+								
+								// Finding the parent shape for this hole
+								if(holepath){
+									
+									var parentidx = 0, parentbbox = [-1,-1,w+1,h+1];
+									for(var parentcnt=0; parentcnt < pacnt; parentcnt++){
+										if( (!paths[parentcnt].isholepath) &&
+											_this.boundingboxincludes( paths[parentcnt].boundingbox , paths[pacnt].boundingbox ) &&
+											_this.boundingboxincludes( parentbbox , paths[parentcnt].boundingbox ) &&
+											_this.pointinpoly( paths[pacnt].points[0], paths[parentcnt].points )
+										){
+											parentidx = parentcnt;
+											parentbbox = paths[parentcnt].boundingbox;
+										}
+									}
+									
+									paths[parentidx].holechildren.push( pacnt );
+									
+								}// End of holepath parent finding
+								
+								pacnt++;
+							
+							}
+							
+						}// End of Close path
+						
+						pcnt++;
+						
+					}// End of Path points loop
+					
+				}// End of Follow path
+				
+			}// End of i loop
+		}// End of j loop
+		
+		return paths;
+	},// End of pathscan()
+	
+	this.boundingboxincludes = function( parentbbox, childbbox ){
+		return ( ( parentbbox[0] < childbbox[0] ) && ( parentbbox[1] < childbbox[1] ) && ( parentbbox[2] > childbbox[2] ) && ( parentbbox[3] > childbbox[3] ) );
+	},// End of boundingboxincludes()
+	
+	// 3. Batch pathscan
+	this.batchpathscan = function( layers, pathomit ){
+		var bpaths = [];
+		for(var k in layers){
+			if(!layers.hasOwnProperty(k)){ continue; }
+			bpaths[k] = _this.pathscan( layers[k], pathomit );
+		}
+		return bpaths;
+	},
+	
+	// 4. interpollating between path points for nodes with 8 directions ( East, SouthEast, S, SW, W, NW, N, NE )
+	this.internodes = function( paths, options ){
+		var ins = [], palen=0, nextidx=0, nextidx2=0, previdx=0, previdx2=0, pacnt, pcnt;
+		
+		// paths loop
+		for(pacnt=0; pacnt<paths.length; pacnt++){
+			
+			ins[pacnt] = {};
+			ins[pacnt].points = [];
+			ins[pacnt].boundingbox = paths[pacnt].boundingbox;
+			ins[pacnt].holechildren = paths[pacnt].holechildren;
+			ins[pacnt].isholepath = paths[pacnt].isholepath;
+			palen = paths[pacnt].points.length;
+			
+			// pathpoints loop
+			for(pcnt=0; pcnt<palen; pcnt++){
+			
+				// next and previous point indexes
+				nextidx = (pcnt+1)%palen; nextidx2 = (pcnt+2)%palen; previdx = (pcnt-1+palen)%palen; previdx2 = (pcnt-2+palen)%palen;
+				
+				// right angle enhance
+				if( options.rightangleenhance && _this.testrightangle( paths[pacnt], previdx2, previdx, pcnt, nextidx, nextidx2 ) ){
+					
+					// Fix previous direction
+					if(ins[pacnt].points.length > 0){
+						ins[pacnt].points[ ins[pacnt].points.length-1 ].linesegment = _this.getdirection(
+								ins[pacnt].points[ ins[pacnt].points.length-1 ].x,
+								ins[pacnt].points[ ins[pacnt].points.length-1 ].y,
+								paths[pacnt].points[pcnt].x,
+								paths[pacnt].points[pcnt].y
+							);
+					}
+					
+					// This corner point
+					ins[pacnt].points.push({
+						x : paths[pacnt].points[pcnt].x,
+						y : paths[pacnt].points[pcnt].y,
+						linesegment : _this.getdirection(
+								paths[pacnt].points[pcnt].x,
+								paths[pacnt].points[pcnt].y,
+								(( paths[pacnt].points[pcnt].x + paths[pacnt].points[nextidx].x ) /2),
+								(( paths[pacnt].points[pcnt].y + paths[pacnt].points[nextidx].y ) /2)
+							)
+					});
+					
+				}// End of right angle enhance
+				
+				// interpolate between two path points
+				ins[pacnt].points.push({
+					x : (( paths[pacnt].points[pcnt].x + paths[pacnt].points[nextidx].x ) /2),
+					y : (( paths[pacnt].points[pcnt].y + paths[pacnt].points[nextidx].y ) /2),
+					linesegment : _this.getdirection(
+							(( paths[pacnt].points[pcnt].x + paths[pacnt].points[nextidx].x ) /2),
+							(( paths[pacnt].points[pcnt].y + paths[pacnt].points[nextidx].y ) /2),
+							(( paths[pacnt].points[nextidx].x + paths[pacnt].points[nextidx2].x ) /2),
+							(( paths[pacnt].points[nextidx].y + paths[pacnt].points[nextidx2].y ) /2)
+						)
+				});
+				
+			}// End of pathpoints loop
+						
+		}// End of paths loop
+		
+		return ins;
+	},// End of internodes()
+	
+	this.testrightangle = function( path, idx1, idx2, idx3, idx4, idx5 ){
+		return ( (( path.points[idx3].x === path.points[idx1].x) &&
+				  ( path.points[idx3].x === path.points[idx2].x) &&
+				  ( path.points[idx3].y === path.points[idx4].y) &&
+				  ( path.points[idx3].y === path.points[idx5].y)
+				 ) ||
+				 (( path.points[idx3].y === path.points[idx1].y) &&
+				  ( path.points[idx3].y === path.points[idx2].y) &&
+				  ( path.points[idx3].x === path.points[idx4].x) &&
+				  ( path.points[idx3].x === path.points[idx5].x)
+				 )
+		);
+	},// End of testrightangle()
+	
+	this.getdirection = function( x1, y1, x2, y2 ){
+		var val = 8;
+		if(x1 < x2){
+			if     (y1 < y2){ val = 1; }// SouthEast
+			else if(y1 > y2){ val = 7; }// NE
+			else            { val = 0; }// E
+		}else if(x1 > x2){
+			if     (y1 < y2){ val = 3; }// SW
+			else if(y1 > y2){ val = 5; }// NW
+			else            { val = 4; }// W
+		}else{
+			if     (y1 < y2){ val = 2; }// S
+			else if(y1 > y2){ val = 6; }// N
+			else            { val = 8; }// center, this should not happen
+		}
+		return val;
+	},// End of getdirection()
+	
+	// 4. Batch interpollation
+	this.batchinternodes = function( bpaths, options ){
+		var binternodes = [];
+		for (var k in bpaths) {
+			if(!bpaths.hasOwnProperty(k)){ continue; }
+			binternodes[k] = _this.internodes(bpaths[k], options);
+		}
+		return binternodes;
+	},
+	
+	// 5. tracepath() : recursively trying to fit straight and quadratic spline segments on the 8 direction internode path
+	
+	// 5.1. Find sequences of points with only 2 segment types
+	// 5.2. Fit a straight line on the sequence
+	// 5.3. If the straight line fails (distance error > ltres), find the point with the biggest error
+	// 5.4. Fit a quadratic spline through errorpoint (project this to get controlpoint), then measure errors on every point in the sequence
+	// 5.5. If the spline fails (distance error > qtres), find the point with the biggest error, set splitpoint = fitting point
+	// 5.6. Split sequence and recursively apply 5.2. - 5.6. to startpoint-splitpoint and splitpoint-endpoint sequences
+	
+	this.tracepath = function( path, ltres, qtres ){
+		var pcnt=0, segtype1, segtype2, seqend, smp = {};
+		smp.segments = [];
+		smp.boundingbox = path.boundingbox;
+		smp.holechildren = path.holechildren;
+		smp.isholepath = path.isholepath;
+		
+		while(pcnt < path.points.length){
+			// 5.1. Find sequences of points with only 2 segment types
+			segtype1 = path.points[pcnt].linesegment; segtype2 = -1; seqend=pcnt+1;
+			while(
+				((path.points[seqend].linesegment === segtype1) || (path.points[seqend].linesegment === segtype2) || (segtype2 === -1))
+				&& (seqend < path.points.length-1) ){
+				
+				if((path.points[seqend].linesegment!==segtype1) && (segtype2===-1)){ segtype2 = path.points[seqend].linesegment; }
+				seqend++;
+				
+			}
+			if(seqend === path.points.length-1){ seqend = 0; }
+
+			// 5.2. - 5.6. Split sequence and recursively apply 5.2. - 5.6. to startpoint-splitpoint and splitpoint-endpoint sequences
+			smp.segments = smp.segments.concat( _this.fitseq(path, ltres, qtres, pcnt, seqend) );
+			
+			// forward pcnt;
+			if(seqend>0){ pcnt = seqend; }else{ pcnt = path.points.length; }
+			
+		}// End of pcnt loop
+		
+		return smp;
+	},// End of tracepath()
+		
+	// 5.2. - 5.6. recursively fitting a straight or quadratic line segment on this sequence of path nodes,
+	// called from tracepath()
+	this.fitseq = function( path, ltres, qtres, seqstart, seqend ){
+		// return if invalid seqend
+		if( (seqend>path.points.length) || (seqend<0) ){ return []; }
+		// variables
+		var errorpoint=seqstart, errorval=0, curvepass=true, px, py, dist2;
+		var tl = (seqend-seqstart); if(tl<0){ tl += path.points.length; }
+		var vx = (path.points[seqend].x-path.points[seqstart].x) / tl,
+			vy = (path.points[seqend].y-path.points[seqstart].y) / tl;
+		
+		// 5.2. Fit a straight line on the sequence
+		var pcnt = (seqstart+1) % path.points.length, pl;
+		while(pcnt != seqend){
+			pl = pcnt-seqstart; if(pl<0){ pl += path.points.length; }
+			px = path.points[seqstart].x + vx * pl; py = path.points[seqstart].y + vy * pl;
+			dist2 = (path.points[pcnt].x-px)*(path.points[pcnt].x-px) + (path.points[pcnt].y-py)*(path.points[pcnt].y-py);
+			if(dist2>ltres){curvepass=false;}
+			if(dist2>errorval){ errorpoint=pcnt; errorval=dist2; }
+			pcnt = (pcnt+1)%path.points.length;
+		}
+		// return straight line if fits
+		if(curvepass){ return [{ type:'L', x1:path.points[seqstart].x, y1:path.points[seqstart].y, x2:path.points[seqend].x, y2:path.points[seqend].y }]; }
+		
+		// 5.3. If the straight line fails (distance error>ltres), find the point with the biggest error
+		var fitpoint = errorpoint; curvepass = true; errorval = 0;
+		
+		// 5.4. Fit a quadratic spline through this point, measure errors on every point in the sequence
+		// helpers and projecting to get control point
+		var t=(fitpoint-seqstart)/tl, t1=(1-t)*(1-t), t2=2*(1-t)*t, t3=t*t;
+		var cpx = (t1*path.points[seqstart].x + t3*path.points[seqend].x - path.points[fitpoint].x)/-t2 ,
+			cpy = (t1*path.points[seqstart].y + t3*path.points[seqend].y - path.points[fitpoint].y)/-t2 ;
+		
+		// Check every point
+		pcnt = seqstart+1;
+		while(pcnt != seqend){
+			t=(pcnt-seqstart)/tl; t1=(1-t)*(1-t); t2=2*(1-t)*t; t3=t*t;
+			px = t1 * path.points[seqstart].x + t2 * cpx + t3 * path.points[seqend].x;
+			py = t1 * path.points[seqstart].y + t2 * cpy + t3 * path.points[seqend].y;
+			
+			dist2 = (path.points[pcnt].x-px)*(path.points[pcnt].x-px) + (path.points[pcnt].y-py)*(path.points[pcnt].y-py);
+			
+			if(dist2>qtres){curvepass=false;}
+			if(dist2>errorval){ errorpoint=pcnt; errorval=dist2; }
+			pcnt = (pcnt+1)%path.points.length;
+		}
+		// return spline if fits
+		if(curvepass){ return [{ type:'Q', x1:path.points[seqstart].x, y1:path.points[seqstart].y, x2:cpx, y2:cpy, x3:path.points[seqend].x, y3:path.points[seqend].y }]; }
+		// 5.5. If the spline fails (distance error>qtres), find the point with the biggest error
+		var splitpoint = fitpoint; // Earlier: Math.floor((fitpoint + errorpoint)/2);
+		
+		// 5.6. Split sequence and recursively apply 5.2. - 5.6. to startpoint-splitpoint and splitpoint-endpoint sequences
+		return _this.fitseq( path, ltres, qtres, seqstart, splitpoint ).concat(
+				_this.fitseq( path, ltres, qtres, splitpoint, seqend ) );
+		
+	},// End of fitseq()
+	
+	// 5. Batch tracing paths
+	this.batchtracepaths = function(internodepaths,ltres,qtres){
+		var btracedpaths = [];
+		for(var k in internodepaths){
+			if(!internodepaths.hasOwnProperty(k)){ continue; }
+			btracedpaths.push( _this.tracepath(internodepaths[k],ltres,qtres) );
+		}
+		return btracedpaths;
+	},
+	
+	// 5. Batch tracing layers
+	this.batchtracelayers = function(binternodes, ltres, qtres){
+		var btbis = [];
+		for(var k in binternodes){
+			if(!binternodes.hasOwnProperty(k)){ continue; }
+			btbis[k] = _this.batchtracepaths(binternodes[k], ltres, qtres);
+		}
+		return btbis;
+	},
+	
+	////////////////////////////////////////////////////////////
+	//
+	//  SVG Drawing functions
+	//
+	////////////////////////////////////////////////////////////
+	
+	// Rounding to given decimals https://stackoverflow.com/questions/11832914/round-to-at-most-2-decimal-places-in-javascript
+	this.roundtodec = function(val,places){ return +val.toFixed(places); },
+	
+	// Getting SVG path element string from a traced path
+	this.svgpathstring = function( tracedata, lnum, pathnum, options ){
+		
+		var layer = tracedata.layers[lnum], smp = layer[pathnum], str='', pcnt;
+		
+		// Line filter
+		if(options.linefilter && (smp.segments.length < 3)){ return str; }
+		
+		// Starting path element, desc contains layer and path number
+		str = '<path '+
+			( options.desc ? ('desc="l '+lnum+' p '+pathnum+'" ') : '' ) +
+			_this.tosvgcolorstr(tracedata.palette[lnum], options) +
+			'd="';
+		
+		// Creating non-hole path string
+		if( options.roundcoords === -1 ){
+			str += 'M '+ smp.segments[0].x1 * options.scale +' '+ smp.segments[0].y1 * options.scale +' ';
+			for(pcnt=0; pcnt<smp.segments.length; pcnt++){
+				str += smp.segments[pcnt].type +' '+ smp.segments[pcnt].x2 * options.scale +' '+ smp.segments[pcnt].y2 * options.scale +' ';
+				if(smp.segments[pcnt].hasOwnProperty('x3')){
+					str += smp.segments[pcnt].x3 * options.scale +' '+ smp.segments[pcnt].y3 * options.scale +' ';
+				}
+			}
+			str += 'Z ';
+		}else{
+			str += 'M '+ _this.roundtodec( smp.segments[0].x1 * options.scale, options.roundcoords ) +' '+ _this.roundtodec( smp.segments[0].y1 * options.scale, options.roundcoords ) +' ';
+			for(pcnt=0; pcnt<smp.segments.length; pcnt++){
+				str += smp.segments[pcnt].type +' '+ _this.roundtodec( smp.segments[pcnt].x2 * options.scale, options.roundcoords ) +' '+ _this.roundtodec( smp.segments[pcnt].y2 * options.scale, options.roundcoords ) +' ';
+				if(smp.segments[pcnt].hasOwnProperty('x3')){
+					str += _this.roundtodec( smp.segments[pcnt].x3 * options.scale, options.roundcoords ) +' '+ _this.roundtodec( smp.segments[pcnt].y3 * options.scale, options.roundcoords ) +' ';
+				}
+			}
+			str += 'Z ';
+		}// End of creating non-hole path string
+		
+		// Hole children
+		for( var hcnt=0; hcnt < smp.holechildren.length; hcnt++){
+			var hsmp = layer[ smp.holechildren[hcnt] ];
+			// Creating hole path string
+			if( options.roundcoords === -1 ){
+				
+				if(hsmp.segments[ hsmp.segments.length-1 ].hasOwnProperty('x3')){
+					str += 'M '+ hsmp.segments[ hsmp.segments.length-1 ].x3 * options.scale +' '+ hsmp.segments[ hsmp.segments.length-1 ].y3 * options.scale +' ';
+				}else{
+					str += 'M '+ hsmp.segments[ hsmp.segments.length-1 ].x2 * options.scale +' '+ hsmp.segments[ hsmp.segments.length-1 ].y2 * options.scale +' ';
+				}
+				
+				for(pcnt = hsmp.segments.length-1; pcnt >= 0; pcnt--){
+					str += hsmp.segments[pcnt].type +' ';
+					if(hsmp.segments[pcnt].hasOwnProperty('x3')){
+						str += hsmp.segments[pcnt].x2 * options.scale +' '+ hsmp.segments[pcnt].y2 * options.scale +' ';
+					}
+					
+					str += hsmp.segments[pcnt].x1 * options.scale +' '+ hsmp.segments[pcnt].y1 * options.scale +' ';
+				}
+				
+			}else{
+				
+				if(hsmp.segments[ hsmp.segments.length-1 ].hasOwnProperty('x3')){
+					str += 'M '+ _this.roundtodec( hsmp.segments[ hsmp.segments.length-1 ].x3 * options.scale ) +' '+ _this.roundtodec( hsmp.segments[ hsmp.segments.length-1 ].y3 * options.scale ) +' ';
+				}else{
+					str += 'M '+ _this.roundtodec( hsmp.segments[ hsmp.segments.length-1 ].x2 * options.scale ) +' '+ _this.roundtodec( hsmp.segments[ hsmp.segments.length-1 ].y2 * options.scale ) +' ';
+				}
+				
+				for(pcnt = hsmp.segments.length-1; pcnt >= 0; pcnt--){
+					str += hsmp.segments[pcnt].type +' ';
+					if(hsmp.segments[pcnt].hasOwnProperty('x3')){
+						str += _this.roundtodec( hsmp.segments[pcnt].x2 * options.scale ) +' '+ _this.roundtodec( hsmp.segments[pcnt].y2 * options.scale ) +' ';
+					}
+					str += _this.roundtodec( hsmp.segments[pcnt].x1 * options.scale ) +' '+ _this.roundtodec( hsmp.segments[pcnt].y1 * options.scale ) +' ';
+				}
+				
+				
+			}// End of creating hole path string
+			
+			str += 'Z '; // Close path
+			
+		}// End of holepath check
+		
+		// Closing path element
+		str += '" />';
+		
+		// Rendering control points
+		if(options.lcpr || options.qcpr){
+			for(pcnt=0; pcnt<smp.segments.length; pcnt++){
+				if( smp.segments[pcnt].hasOwnProperty('x3') && options.qcpr ){
+					str += '<circle cx="'+ smp.segments[pcnt].x2 * options.scale +'" cy="'+ smp.segments[pcnt].y2 * options.scale +'" r="'+ options.qcpr +'" fill="cyan" stroke-width="'+ options.qcpr * 0.2 +'" stroke="black" />';
+					str += '<circle cx="'+ smp.segments[pcnt].x3 * options.scale +'" cy="'+ smp.segments[pcnt].y3 * options.scale +'" r="'+ options.qcpr +'" fill="white" stroke-width="'+ options.qcpr * 0.2 +'" stroke="black" />';
+					str += '<line x1="'+ smp.segments[pcnt].x1 * options.scale +'" y1="'+ smp.segments[pcnt].y1 * options.scale +'" x2="'+ smp.segments[pcnt].x2 * options.scale +'" y2="'+ smp.segments[pcnt].y2 * options.scale +'" stroke-width="'+ options.qcpr * 0.2 +'" stroke="cyan" />';
+					str += '<line x1="'+ smp.segments[pcnt].x2 * options.scale +'" y1="'+ smp.segments[pcnt].y2 * options.scale +'" x2="'+ smp.segments[pcnt].x3 * options.scale +'" y2="'+ smp.segments[pcnt].y3 * options.scale +'" stroke-width="'+ options.qcpr * 0.2 +'" stroke="cyan" />';
+				}
+				if( (!smp.segments[pcnt].hasOwnProperty('x3')) && options.lcpr){
+					str += '<circle cx="'+ smp.segments[pcnt].x2 * options.scale +'" cy="'+ smp.segments[pcnt].y2 * options.scale +'" r="'+ options.lcpr +'" fill="white" stroke-width="'+ options.lcpr * 0.2 +'" stroke="black" />';
+				}
+			}
+			
+			// Hole children control points
+			for( var hcnt=0; hcnt < smp.holechildren.length; hcnt++){
+				var hsmp = layer[ smp.holechildren[hcnt] ];
+				for(pcnt=0; pcnt<hsmp.segments.length; pcnt++){
+					if( hsmp.segments[pcnt].hasOwnProperty('x3') && options.qcpr ){
+						str += '<circle cx="'+ hsmp.segments[pcnt].x2 * options.scale +'" cy="'+ hsmp.segments[pcnt].y2 * options.scale +'" r="'+ options.qcpr +'" fill="cyan" stroke-width="'+ options.qcpr * 0.2 +'" stroke="black" />';
+						str += '<circle cx="'+ hsmp.segments[pcnt].x3 * options.scale +'" cy="'+ hsmp.segments[pcnt].y3 * options.scale +'" r="'+ options.qcpr +'" fill="white" stroke-width="'+ options.qcpr * 0.2 +'" stroke="black" />';
+						str += '<line x1="'+ hsmp.segments[pcnt].x1 * options.scale +'" y1="'+ hsmp.segments[pcnt].y1 * options.scale +'" x2="'+ hsmp.segments[pcnt].x2 * options.scale +'" y2="'+ hsmp.segments[pcnt].y2 * options.scale +'" stroke-width="'+ options.qcpr * 0.2 +'" stroke="cyan" />';
+						str += '<line x1="'+ hsmp.segments[pcnt].x2 * options.scale +'" y1="'+ hsmp.segments[pcnt].y2 * options.scale +'" x2="'+ hsmp.segments[pcnt].x3 * options.scale +'" y2="'+ hsmp.segments[pcnt].y3 * options.scale +'" stroke-width="'+ options.qcpr * 0.2 +'" stroke="cyan" />';
+					}
+					if( (!hsmp.segments[pcnt].hasOwnProperty('x3')) && options.lcpr){
+						str += '<circle cx="'+ hsmp.segments[pcnt].x2 * options.scale +'" cy="'+ hsmp.segments[pcnt].y2 * options.scale +'" r="'+ options.lcpr +'" fill="white" stroke-width="'+ options.lcpr * 0.2 +'" stroke="black" />';
+					}
+				}
+			}
+		}// End of Rendering control points
+			
+		return str;
+		
+	},// End of svgpathstring()
+	
+	// Converting tracedata to an SVG string
+	this.getsvgstring = function( tracedata, options ){
+		
+		options = _this.checkoptions(options);
+		
+		var w = tracedata.width * options.scale, h = tracedata.height * options.scale;
+		
+		// SVG start
+		var svgstr = '<svg ' + (options.viewbox ? ('viewBox="0 0 '+w+' '+h+'" ') : ('width="'+w+'" height="'+h+'" ')) +
+			'version="1.1" xmlns="http://www.w3.org/2000/svg" desc="Created with imagetracer.js version '+_this.versionnumber+'" >';
+
+		// Drawing: Layers and Paths loops
+		for(var lcnt=0; lcnt < tracedata.layers.length; lcnt++){
+			for(var pcnt=0; pcnt < tracedata.layers[lcnt].length; pcnt++){
+				
+				// Adding SVG <path> string
+				if( !tracedata.layers[lcnt][pcnt].isholepath ){
+					svgstr += _this.svgpathstring( tracedata, lcnt, pcnt, options );
+				}
+					
+			}// End of paths loop
+		}// End of layers loop
+		
+		// SVG End
+		svgstr+='</svg>';
+		
+		return svgstr;
+		
+	},// End of getsvgstring()
+	
+	// Comparator for numeric Array.sort
+	this.compareNumbers = function(a,b){ return a - b; },
+	
+	// Convert color object to rgba string
+	this.torgbastr = function(c){ return 'rgba('+c.r+','+c.g+','+c.b+','+c.a+')'; },
+	
+	// Convert color object to SVG color string
+	this.tosvgcolorstr = function(c, options){
+		return 'fill="rgb('+c.r+','+c.g+','+c.b+')" stroke="rgb('+c.r+','+c.g+','+c.b+')" stroke-width="'+options.strokewidth+'" opacity="'+c.a/255.0+'" ';
+	},
+	
+	// Helper function: Appending an <svg> element to a container from an svgstring
+	this.appendSVGString = function(svgstr,parentid){
+		var div;
+		if(parentid){
+			div = document.getElementById(parentid);
+			if(!div){
+				div = document.createElement('div');
+				div.id = parentid;
+				document.body.appendChild(div);
+			}
+		}else{
+			div = document.createElement('div');
+			document.body.appendChild(div);
+		}
+		div.innerHTML += svgstr;
+	},
+	
+	////////////////////////////////////////////////////////////
+	//
+	//  Canvas functions
+	//
+	////////////////////////////////////////////////////////////
+	
+	// Gaussian kernels for blur
+	this.gks = [ [0.27901,0.44198,0.27901], [0.135336,0.228569,0.272192,0.228569,0.135336], [0.086776,0.136394,0.178908,0.195843,0.178908,0.136394,0.086776],
+	             [0.063327,0.093095,0.122589,0.144599,0.152781,0.144599,0.122589,0.093095,0.063327], [0.049692,0.069304,0.089767,0.107988,0.120651,0.125194,0.120651,0.107988,0.089767,0.069304,0.049692] ],
+	
+	// Selective Gaussian blur for preprocessing
+	this.blur = function(imgd,radius,delta){
+		var i,j,k,d,idx,racc,gacc,bacc,aacc,wacc;
+		
+		// new ImageData
+		var imgd2 = { width:imgd.width, height:imgd.height, data:[] };
+		
+		// radius and delta limits, this kernel
+		radius = Math.floor(radius); if(radius<1){ return imgd; } if(radius>5){ radius = 5; } delta = Math.abs( delta ); if(delta>1024){ delta = 1024; }
+		var thisgk = _this.gks[radius-1];
+		
+		// loop through all pixels, horizontal blur
+		for( j=0; j < imgd.height; j++ ){
+			for( i=0; i < imgd.width; i++ ){
+
+				racc = 0; gacc = 0; bacc = 0; aacc = 0; wacc = 0;
+				// gauss kernel loop
+				for( k = -radius; k < radius+1; k++){
+					// add weighted color values
+					if( (i+k > 0) && (i+k < imgd.width) ){
+						idx = (j*imgd.width+i+k)*4;
+						racc += imgd.data[idx  ] * thisgk[k+radius];
+						gacc += imgd.data[idx+1] * thisgk[k+radius];
+						bacc += imgd.data[idx+2] * thisgk[k+radius];
+						aacc += imgd.data[idx+3] * thisgk[k+radius];
+						wacc += thisgk[k+radius];
+					}
+				}
+				// The new pixel
+				idx = (j*imgd.width+i)*4;
+				imgd2.data[idx  ] = Math.floor(racc / wacc);
+				imgd2.data[idx+1] = Math.floor(gacc / wacc);
+				imgd2.data[idx+2] = Math.floor(bacc / wacc);
+				imgd2.data[idx+3] = Math.floor(aacc / wacc);
+				
+			}// End of width loop
+		}// End of horizontal blur
+		
+		// copying the half blurred imgd2
+		var himgd = new Uint8ClampedArray(imgd2.data);
+		
+		// loop through all pixels, vertical blur
+		for( j=0; j < imgd.height; j++ ){
+			for( i=0; i < imgd.width; i++ ){
+
+				racc = 0; gacc = 0; bacc = 0; aacc = 0; wacc = 0;
+				// gauss kernel loop
+				for( k = -radius; k < radius+1; k++){
+					// add weighted color values
+					if( (j+k > 0) && (j+k < imgd.height) ){
+						idx = ((j+k)*imgd.width+i)*4;
+						racc += himgd[idx  ] * thisgk[k+radius];
+						gacc += himgd[idx+1] * thisgk[k+radius];
+						bacc += himgd[idx+2] * thisgk[k+radius];
+						aacc += himgd[idx+3] * thisgk[k+radius];
+						wacc += thisgk[k+radius];
+					}
+				}
+				// The new pixel
+				idx = (j*imgd.width+i)*4;
+				imgd2.data[idx  ] = Math.floor(racc / wacc);
+				imgd2.data[idx+1] = Math.floor(gacc / wacc);
+				imgd2.data[idx+2] = Math.floor(bacc / wacc);
+				imgd2.data[idx+3] = Math.floor(aacc / wacc);
+				
+			}// End of width loop
+		}// End of vertical blur
+		
+		// Selective blur: loop through all pixels
+		for( j=0; j < imgd.height; j++ ){
+			for( i=0; i < imgd.width; i++ ){
+				
+				idx = (j*imgd.width+i)*4;
+				// d is the difference between the blurred and the original pixel
+				d = Math.abs(imgd2.data[idx  ] - imgd.data[idx  ]) + Math.abs(imgd2.data[idx+1] - imgd.data[idx+1]) +
+					Math.abs(imgd2.data[idx+2] - imgd.data[idx+2]) + Math.abs(imgd2.data[idx+3] - imgd.data[idx+3]);
+				// selective blur: if d>delta, put the original pixel back
+				if(d>delta){
+					imgd2.data[idx  ] = imgd.data[idx  ];
+					imgd2.data[idx+1] = imgd.data[idx+1];
+					imgd2.data[idx+2] = imgd.data[idx+2];
+					imgd2.data[idx+3] = imgd.data[idx+3];
+				}
+			}
+		}// End of Selective blur
+		
+		return imgd2;
+		
+	},// End of blur()
+	
+	// Helper function: loading an image from a URL, then executing callback with canvas as argument
+	this.loadImage = function(url,callback,options){
+		var img = new Image();
+		if(options && options.corsenabled){ img.crossOrigin = 'Anonymous'; }
+		img.onload = function(){
+			var canvas = document.createElement('canvas');
+			canvas.width = img.width;
+			canvas.height = img.height;
+			var context = canvas.getContext('2d');
+			context.drawImage(img,0,0);
+			callback(canvas);
+		};
+		img.src = url;
+	},
+	
+	// Helper function: getting ImageData from a canvas
+	this.getImgdata = function(canvas){
+		var context = canvas.getContext('2d');
+		return context.getImageData(0,0,canvas.width,canvas.height);
+	},
+	
+	// Special palette to use with drawlayers()
+	this.specpalette = [
+		{r:0,g:0,b:0,a:255}, {r:128,g:128,b:128,a:255}, {r:0,g:0,b:128,a:255}, {r:64,g:64,b:128,a:255},
+		{r:192,g:192,b:192,a:255}, {r:255,g:255,b:255,a:255}, {r:128,g:128,b:192,a:255}, {r:0,g:0,b:192,a:255},
+		{r:128,g:0,b:0,a:255}, {r:128,g:64,b:64,a:255}, {r:128,g:0,b:128,a:255}, {r:168,g:168,b:168,a:255},
+		{r:192,g:128,b:128,a:255}, {r:192,g:0,b:0,a:255}, {r:255,g:255,b:255,a:255}, {r:0,g:128,b:0,a:255}
+	],
+	
+	// Helper function: Drawing all edge node layers into a container
+	this.drawLayers = function(layers,palette,scale,parentid){
+		scale = scale||1;
+		var w,h,i,j,k;
+		
+		// Preparing container
+		var div;
+		if(parentid){
+			div = document.getElementById(parentid);
+			if(!div){
+				div = document.createElement('div');
+				div.id = parentid;
+				document.body.appendChild(div);
+			}
+		}else{
+			div = document.createElement('div');
+			document.body.appendChild(div);
+		}
+		
+		// Layers loop
+		for (k in layers) {
+			if(!layers.hasOwnProperty(k)){ continue; }
+			
+			// width, height
+			w=layers[k][0].length; h=layers[k].length;
+			
+			// Creating new canvas for every layer
+			var canvas = document.createElement('canvas'); canvas.width=w*scale; canvas.height=h*scale;
+			var context = canvas.getContext('2d');
+			
+			// Drawing
+			for(j=0; j<h; j++){
+				for(i=0; i<w; i++){
+					context.fillStyle = _this.torgbastr(palette[ layers[k][j][i]%palette.length ]);
+					context.fillRect(i*scale,j*scale,scale,scale);
+				}
+			}
+			
+			// Appending canvas to container
+			div.appendChild(canvas);
+		}// End of Layers loop
+	}// End of drawlayers
+	
+	;// End of function list
+	
+}// End of ImageTracer object
+
+// export as AMD module / Node module / browser or worker variable
+if(typeof define === 'function' && define.amd){
+	define(function() { return new ImageTracer(); });
+}else if(typeof module !== 'undefined'){
+	module.exports = new ImageTracer();
+}else if(typeof self !== 'undefined'){
+	self.ImageTracer = new ImageTracer();
+}else window.ImageTracer = new ImageTracer();
+
+})();</script>
+<script>var N=500,HW=100,HH=100,PPM=10;</script>
+<script>var AF=1;
+var UMAX=1000,CS=4,HWU=1000,HHU=1000;
+var CMAP={};function tc(h){return CMAP[h]||h}
+var PAL=[[0,0,0],[14,31,124],[10,85,163],[0,135,119],[75,107,175],[237,23,31],[209,92,0],[145,54,151],[228,154,203],[145,95,172],[158,214,125],[232,169,0],[254,186,53],[255,255,0],[112,188,31],[186,152,0],[168,168,168],[125,111,0],[255,255,179],[79,85,86],[0,0,0],[11,61,145],[119,1,118],[41,49,51],[42,19,1],[246,74,138],[178,118,36],[252,187,197],[254,55,15],[240,240,240],[106,28,138],[168,221,196],[37,132,187],[254,179,67],[255,243,107],[208,166,96],[209,84,0],[102,186,73],[19,74,70],[135,135,135],[216,204,198],[67,86,7],[253,217,222],[249,147,188],[0,56,34],[178,175,212],[104,106,176],[239,227,185],[247,56,102],[181,75,100],[19,43,26],[199,1,86],[254,158,50],[168,222,235],[0,103,62],[78,41,144],[47,126,32],[255,204,204],[255,217,17],[9,91,166],[240,249,112],[227,243,91],[255,153,0],[255,240,141],[255,200,200]];
+function parseD(d){var polys=[],cur=null,t=d.trim().split(/\s+/),i=0,sc=UMAX/N;
+ while(i<t.length){var c=t[i++];
+  if(c==='M'){cur=[[+t[i]*sc,+t[i+1]*sc]];polys.push(cur);i+=2}
+  else if(c==='L'){cur.push([+t[i]*sc,+t[i+1]*sc]);i+=2}
+  else if(c==='Q'){var p=cur[cur.length-1],cx=+t[i]*sc,cy=+t[i+1]*sc,ex=+t[i+2]*sc,ey=+t[i+3]*sc;
+   for(var s=1;s<=6;s++){var u=s/6,a=(1-u)*(1-u),b=2*u*(1-u),e=u*u;cur.push([a*p[0]+b*cx+e*ex,a*p[1]+b*cy+e*ey])}i+=4}}
+ return polys}
+function fillPolys(polys,gap,step,ang,ms,ins){
+ var ca=Math.cos(ang),sa=Math.sin(ang),ymin=1e9,ymax=-1e9,runs=[],chains=[],open=[];
+ var R=polys.map(function(p){return p.map(function(q){var y=-q[0]*sa+q[1]*ca;ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);return[q[0]*ca+q[1]*sa,y]})});
+ for(var y=ymin+gap/2,r=0;y<ymax;y+=gap,r++){
+  var xs=[];
+  R.forEach(function(p){for(var i=0;i<p.length;i++){var a=p[i],b=p[(i+1)%p.length];
+   if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}});
+  xs.sort(function(a,b){return a-b});
+  var segs=[];for(var j=0;j+1<xs.length;j+=2){var s0=xs[j]+ins,s1=xs[j+1]-ins;if(s1-s0>=ms)segs.push([s0,s1])}
+  open.forEach(function(o){o.used=false});var next=[];
+  segs.forEach(function(sg){var ch=null;
+   for(var q=0;q<open.length;q++){var o=open[q];if(!o.used&&o.last[0]<sg[1]+6&&sg[0]<o.last[1]+6){ch=o;break}}
+   if(!ch){ch={items:[],used:false};chains.push(ch)}
+   ch.used=true;ch.items.push({r:r,y:y,s:sg});ch.last=sg;next.push(ch)});
+  open=next}
+ chains.forEach(function(ch){ch.items.forEach(function(it,k){
+  var s=it.s,y=it.y,a=k%2===0?s[0]:s[1],b=k%2===0?s[1]:s[0],dir=b>a?1:-1,len=Math.abs(b-a),pos=step*(0.25+0.25*(it.r%4)),pts=[0];
+  while(pos<len-4){pts.push(pos);pos+=step}pts.push(len);
+  runs.push(pts.map(function(o){var px=a+dir*o;return[px*ca-y*sa,px*sa+y*ca]}))})});
+ runs.cc=chains.length;return runs}
+function strokeDir(polys){var big=polys.reduce(function(m,q){return q.length>m.length?q:m},polys[0]),pts=[];
+ for(var i=0;i<big.length;i++){var a=big[i],b=big[(i+1)%big.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6));for(var k=0;k<n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
+ var mx=0,my=0;pts.forEach(function(q){mx+=q[0];my+=q[1]});mx/=pts.length;my/=pts.length;var sxx=0,syy=0,sxy=0;pts.forEach(function(q){var dx=q[0]-mx,dy=q[1]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy});
+ var tr=sxx+syy,det=sxx*syy-sxy*sxy,disc=Math.sqrt(Math.max(0,tr*tr/4-det)),l1=tr/2+disc,l2=tr/2-disc;
+ return{ratio:l2>1e-6?l1/l2:1e9,ang:0.5*Math.atan2(2*sxy,sxx-syy)}}
+function polyArea(polys){var a=0;polys.forEach(function(p){for(var i=0;i<p.length;i++){var q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}});return Math.abs(a/2)}
+function rasterInto(m,polys,W){var y0=1e9,y1=-1e9;polys.forEach(function(p){p.forEach(function(q){if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]})});
+ for(var r=Math.max(0,Math.floor(y0/CS));r<=Math.min(W-1,Math.floor(y1/CS));r++){var y=r*CS+CS/2,xs=[];
+  polys.forEach(function(p){for(var i=0;i<p.length;i++){var a=p[i],b=p[(i+1)%p.length];if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}});
+  xs.sort(function(a,b){return a-b});
+  for(var j=0;j+1<xs.length;j+=2){var c0=Math.max(0,Math.ceil((xs[j]-CS/2)/CS)),c1=Math.min(W-1,Math.floor((xs[j+1]-CS/2)/CS));for(var c=c0;c<=c1;c++)m[r*W+c]=1}}}
+function buildStitches(CT,minA,gMin,stp,under){stp=stp||30;
+ var cmds=[],px=0,py=0,thr=[],nj=0,gap=Math.max(+$('gp').value,gMin||0),ms=Math.max(2,$('sm').value*0.5),PC=1.5,OL=$('ol').value,area={},parsed={},dropped=0,ci=0,okM=[],W=250;
+ function lock(x,y){cmds.push(['S',x+3,y],['S',x,y],['S',x+3,y],['S',x,y])}
+ function hid(){return false}
+ var curShape=null;
+ function inShape(a){if(!curShape)return false;if(!curShape.mask){curShape.mask=new Uint8Array(W*W);rasterInto(curShape.mask,curShape.polys,W)}
+  var m=curShape.mask,d=Math.hypot(a[0]-px,a[1]-py),n=Math.max(2,Math.ceil(d/3));
+  for(var k=0;k<=n;k++){var t=k*d/n;if(t<5||d-t<5)continue;var x=px+(a[0]-px)*k/n,y=py+(a[1]-py)*k/n,cx=(x/CS)|0,cy=(y/CS)|0;if(cx<0||cy<0||cx>=W||cy>=W||!m[cy*W+cx])return false}return true}
+ function walk(a){
+  if(!curShape)return null;
+  if(!curShape.wm){var m0=new Uint8Array(W*W);rasterInto(m0,curShape.polys,W);curShape.wm=dil(m0)}
+  var m=curShape.wm,sx=Math.max(0,Math.min(W-1,(px/CS)|0)),sy=Math.max(0,Math.min(W-1,(py/CS)|0)),tx=Math.max(0,Math.min(W-1,(a[0]/CS)|0)),ty=Math.max(0,Math.min(W-1,(a[1]/CS)|0));
+  if(!m[sy*W+sx]||!m[ty*W+tx])return null;
+  var prev=new Int32Array(W*W).fill(-1),q=new Int32Array(W*W),h=0,t=0,s0=sy*W+sx,tg=ty*W+tx,seen=0;prev[s0]=s0;q[t++]=s0;
+  while(h<t&&prev[tg]<0&&seen<5000){var c=q[h++],cx=c%W,cy=(c/W)|0;seen++;
+   for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;var X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>=W||Y>=W)continue;var n=Y*W+X;if(prev[n]>=0||!m[n])continue;prev[n]=c;q[t++]=n}}
+  if(prev[tg]<0)return null;
+  var cells=[];for(var c2=tg;c2!==s0;c2=prev[c2])cells.push(c2);cells.push(s0);cells.reverse();
+  var pts=cells.map(function(c){return[(c%W)*CS+CS/2,((c/W)|0)*CS+CS/2]});pts[0]=[px,py];pts[pts.length-1]=[a[0],a[1]];
+  function los(u,v){var d=Math.hypot(v[0]-u[0],v[1]-u[1]),n=Math.max(2,Math.ceil(d/3));for(var k=0;k<=n;k++){var x=u[0]+(v[0]-u[0])*k/n,y=u[1]+(v[1]-u[1])*k/n,cx=(x/CS)|0,cy=(y/CS)|0;if(cx<0||cy<0||cx>=W||cy>=W||!m[cy*W+cx])return false}return true}
+  var out=[pts[0]],i=0;while(i<pts.length-1){var j=pts.length-1;while(j>i+1&&!los(pts[i],pts[j]))j--;out.push(pts[j]);i=j}
+  var len=0;for(var k2=1;k2<out.length;k2++)len+=Math.hypot(out[k2][0]-out[k2-1][0],out[k2][1]-out[k2-1][1]);
+  return len<=250?out:null}
+ function link(a,intra){var wp=null,last=cmds[cmds.length-1],dd=Math.hypot(a[0]-px,a[1]-py),inside=intra&&dd<=120&&dd>CT&&inShape(a);
+  if(!last||last[0]==='C'){cmds.push(['J',a[0],a[1]]);lock(a[0],a[1])}
+  else if(dd>CT&&!inside&&!(wp=intra?walk(a):null)){lock(px,py);cmds.push(['J',a[0],a[1]]);nj++;lock(a[0],a[1])}
+  else if(wp){for(var w=1;w<wp.length;w++){var u=wp[w-1],v=wp[w],dl=Math.hypot(v[0]-u[0],v[1]-u[1]),nn=Math.max(1,Math.ceil(dl/35));for(var q2=1;q2<=nn;q2++)cmds.push(['S',u[0]+(v[0]-u[0])*q2/nn,u[1]+(v[1]-u[1])*q2/nn,'k'])}}
+  else{var n=Math.ceil(dd/35);for(var q=1;q<=n;q++)cmds.push(['S',px+(a[0]-px)*q/n,py+(a[1]-py)*q/n,(dd<=30||inside)?'k':0])}}
+ function per(polys){var s=0;polys.forEach(function(p){for(var i=0;i<p.length;i++){var q=p[(i+1)%p.length];s+=Math.hypot(q[0]-p[i][0],q[1]-p[i][1])}});return s}
+ function split(o){var r=[o[0]];for(var i=1;i<o.length;i++){var a=o[i-1],b=o[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/30);for(var k=1;k<=n;k++)r.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return r}
+ function resample(q,L){var o=[q[0]],acc=0;for(var i=1;i<q.length;i++){var a=q[i-1],b=q[i];acc+=Math.hypot(b[0]-a[0],b[1]-a[1]);var turn=0;
+  if(i<q.length-1){var c=q[i+1],a1=Math.atan2(b[1]-a[1],b[0]-a[0]),a2=Math.atan2(c[1]-b[1],c[0]-b[0]);turn=Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1)))}
+  if(acc>=L||turn>0.7||i===q.length-1){o.push(b);acc=0}}return split(o)}
+ function loops(polys,x,y){var rest=polys.filter(function(p){return p.length>2&&per([p])>=20}),out=[];
+  while(rest.length){var bi=0,bv=0,bd=1e18;rest.forEach(function(p,i){for(var k=0;k<p.length;k++){var d=Math.pow(p[k][0]-x,2)+Math.pow(p[k][1]-y,2);if(d<bd){bd=d;bi=i;bv=k}}});
+   var p=rest.splice(bi,1)[0],q=p.slice(bv).concat(p.slice(0,bv));q.push(q[0]);var r=resample(q,12);out.push(r);x=r[r.length-1][0];y=r[r.length-1][1]}return out}
+ var hexes=Object.keys(G).map(function(hx){var ps=G[hx].map(parseD);parsed[hx]=ps;area[hx]=ps.reduce(function(s,q){return s+polyArea(q)},0);return hx}).sort(function(a,b){return area[b]-area[a]});
+ var plan=[];
+ hexes.forEach(function(hx){
+  var shapes=parsed[hx].map(function(polys){
+   var P=per(polys),A=polyArea(polys),wd=P?2*A/P:0,cont=OL==='all'||(OL==='auto'&&P>25&&wd<12);
+   if(A<minA&&P<0.6*minA){dropped++;return null}
+   var ang=Math.PI/4,top=fillPolys(polys,gap,stp,ang,ms,-PC);
+   if(top.cc>2&&A>=250){[0,Math.PI/2,Math.PI*3/4,Math.PI/8,Math.PI*3/8,Math.PI*5/8,Math.PI*7/8].forEach(function(an){var t2=fillPolys(polys,gap,stp,an,ms,-PC);if(t2.cc<top.cc){top=t2;ang=an}})}
+   var cv=0;top.forEach(function(r){cv+=Math.hypot(r[r.length-1][0]-r[0][0],r[r.length-1][1]-r[0][1])*gap});
+   cont=OL==='all'||(OL==='auto'&&P>25&&(wd<6||cv<0.7*A));
+   if(wd<30&&A>=120){var sd=strokeDir(polys);if(sd.ratio>6){var ap=sd.ang+Math.PI/2,tp=fillPolys(polys,gap,stp,ap,ms,-PC);if(tp.length&&tp.cc<=Math.max(top.cc,1)+1){top=tp;ang=ap}}}
+   if(!top.length&&!cont)return null;
+   var u=(under!==0&&A>=250&&wd>=16&&top.length)?fillPolys(polys,25,35,ang+Math.PI/2,6,4):[];
+   if(u.length&&top.length){var el=u[u.length-1],e=el[el.length-1],a0=top[0][0],tl=top[top.length-1],b0=tl[tl.length-1];
+    if(Math.hypot(b0[0]-e[0],b0[1]-e[1])<Math.hypot(a0[0]-e[0],a0[1]-e[1]))top=top.slice().reverse().map(function(r){return r.slice().reverse()})}
+   return{runs:u.concat(top),rev:!u.length&&!cont,cont:cont,polys:polys}}).filter(Boolean);
+  if(shapes.length)plan.push({hx:hx,shapes:shapes})});
+ function dil(m){var o=new Uint8Array(W*W);for(var y=0;y<W;y++)for(var x=0;x<W;x++){var v=0;for(var dy=-1;dy<=1&&!v;dy++)for(var dx=-1;dx<=1;dx++){var X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<W&&m[Y*W+X]){v=1;break}}o[y*W+x]=v}return o}
+ var own=plan.map(function(c){var m=new Uint8Array(W*W);c.shapes.forEach(function(s){rasterInto(m,s.polys,W)});return dil(dil(m))});
+ plan.forEach(function(c,idx){ci=idx;var hx=c.hx,shapes=c.shapes;
+  if(cmds.length){lock(px,py);cmds.push(['C'])}thr.push(hx);
+  while(shapes.length){var bi=0,bd=1e18,rv=false;
+   shapes.forEach(function(s,i){var a=s.runs.length?s.runs[0][0]:s.polys[0][0],d1=Math.pow(a[0]-px,2)+Math.pow(a[1]-py,2);if(d1<bd){bd=d1;bi=i;rv=false}
+    if(s.rev){var l=s.runs[s.runs.length-1],b=l[l.length-1],d2=Math.pow(b[0]-px,2)+Math.pow(b[1]-py,2);if(d2<bd){bd=d2;bi=i;rv=true}}});
+   var s=shapes.splice(bi,1)[0],runs=s.runs;if(rv){runs=runs.slice().reverse().map(function(r){return r.slice().reverse()})}
+   curShape=s;runs.forEach(function(run,ri){link(run[0],ri>0);for(var i=1;i<run.length;i++)cmds.push(['S',run[i][0],run[i][1]]);var l=run[run.length-1];px=l[0];py=l[1]});
+   if(s.cont)loops(s.polys,px,py).forEach(function(run){link(run[0]);for(var i=1;i<run.length;i++)cmds.push(['S',run[i][0],run[i][1]]);var l=run[run.length-1];px=l[0];py=l[1]})}});
+ if(cmds.length)lock(px,py);
+ var out=[],qx=0,qy=0,cj=0,pend=null;
+ function flush(){if(pend){out.push(['J',pend[0],pend[1]],['S',pend[0]+3,pend[1]],['S',pend[0],pend[1]],['S',pend[0]+3,pend[1]],['S',pend[0],pend[1]]);nj++;pend=null}}
+ cmds.forEach(function(c){if(c[0]==='C'){flush();cj++;out.push(c);return}
+  if(c[0]==='S'&&out.length&&c[3]!=='k'){var d=Math.hypot(c[1]-qx,c[2]-qy),bad=d>45;
+   if(!bad&&d>1){var n=Math.ceil(d/3),m=own[cj];for(var t=0;t<=n&&!bad;t++){var x=qx+(c[1]-qx)*t/n,y=qy+(c[2]-qy)*t/n,cx=(x/CS)|0,cy=(y/CS)|0;if(cx<0||cy<0||cx>=W||cy>=W||!m[cy*W+cx])bad=true}}
+   if(bad){pend=[c[1],c[2]]}else{flush();out.push(c)}}
+  else{flush();out.push(c)}qx=c[1];qy=c[2]});
+ flush();
+ cmds=out;
+ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ cmds.forEach(function(c){if(c.length>1){x0=Math.min(x0,c[1]);x1=Math.max(x1,c[1]);y0=Math.min(y0,c[2]);y1=Math.max(y1,c[2])}});
+ var cx=(x0+x1)/2,cy=(y0+y1)/2;
+ cmds.forEach(function(c){if(c.length>1){c[1]=Math.max(-(HWU/2-5),Math.min(HWU/2-5,Math.round(c[1]-cx)));c[2]=Math.max(-(HHU/2-5),Math.min(HHU/2-5,Math.round(c[2]-cy)))}});
+ return{cmds:cmds,thr:thr,nj:nj,dropped:dropped,minA:minA,w:Math.round(x1-x0),h:Math.round(y1-y0)}}
+function buildAuto(){var jl=$('jl').value;if(jl!=='auto')return buildStitches(+jl,60);
+ var lv=[[60,0,30,1],[150,0,30,1],[300,5,32,1],[600,5,35,0],[1200,6,35,0],[2500,6,38,0]],B;
+ for(var i=0;i<lv.length;i++){B=buildStitches(30,lv[i][0],lv[i][1],lv[i][2],lv[i][3]);B.level=i;B.ns=B.cmds.filter(function(c){return c[0]==='S'}).length;if(B.nj<=300*AF&&B.ns<=35000*AF)break}return B}
+function makePES(){
+ var B=buildAuto();if(!B.thr.length)return null;
+ var out=[];function put(){for(var i=0;i<arguments.length;i++)out.push(arguments[i]&255)}
+ function i16(v){put(v,v>>8)}function str(s){for(var i=0;i<s.length;i++)put(s.charCodeAt(i))}
+ function val(v,long,flag){if(!long&&v>-64&&v<63)put(v&127);else{v&=0xFFF;v|=0x8000;v|=flag<<8;put(v>>8,v)}}
+ var cols=B.thr.map(function(h){var c=tc(h);return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]});
+ function i32(v){put(v,v>>8,v>>16,v>>24)}function f32(v){var d=new DataView(new ArrayBuffer(4));d.setFloat32(0,v,true);for(var q=0;q<4;q++)put(d.getUint8(q))}
+ str('#PES0060');var po=out.length;i32(0);i16(1);str('02');for(var z=0;z<5;z++)put(0);
+ [0,0,0x64,0x64,0,0xC8,0xC8,0x64,0x64,0x64,7,0x13,1,1,0,100,1,0].forEach(i16);put(0);[1,0,0,1,0,0].forEach(f32);i16(0);i16(0);i16(0);i16(cols.length);
+ cols.forEach(function(c){put(0,c[0],c[1],c[2],0);i32(10);put(0,0,0)});i16(0);for(z=0;z<5;z++)put(0);i16(0);i16(0);
+ var pe=out.length;out[po]=pe&255;out[po+1]=(pe>>8)&255;out[po+2]=(pe>>16)&255;out[po+3]=0;
+ str('LA:'+(typeof PESNAME==='string'?PESNAME:'Design').slice(0,8).padEnd(16,' ')+'\r');for(z=0;z<12;z++)put(0x20);put(0xFF,0);put(6,38);for(z=0;z<12;z++)put(0x20);
+ var idx=cols.map(function(c){var r=c[0],g=c[1],b=c[2],best=1,bd=1e9;
+  for(var k=1;k<PAL.length;k++){var d=Math.pow(PAL[k][0]-r,2)+Math.pow(PAL[k][1]-g,2)+Math.pow(PAL[k][2]-b,2);if(d<bd){bd=d;best=k}}return best});
+ put(idx.length-1);idx.forEach(function(v){put(v)});for(z=idx.length;z<463;z++)put(0x20);
+ var bs=out.length;put(0,0,0,0,0);put(0x31,0xFF,0xF0);i16(B.w);i16(B.h);i16(0x1E0);i16(0x1B0);
+ var xx=0,yy=0,jumping=true,init=true,two=true;
+ B.cmds.forEach(function(c){
+  if(c[0]==='C'){if(jumping){val(0,false,0);val(0,false,0);jumping=false}put(0xFE,0xB0,two?2:1);two=!two;return}
+  var dx=c[1]-xx,dy=c[2]-yy;xx+=dx;yy+=dy;
+  if(c[0]==='S'){if(jumping){if(dx!==0&&dy!==0){val(0,false,0);val(0,false,0)}jumping=false}val(dx,false,0);val(dy,false,0)}
+  else{jumping=true;var f=init?0x10:0x20;val(dx,true,f);val(dy,true,f);init=false}});
+ put(0xFF);var len=out.length-bs;out[bs+2]=len&255;out[bs+3]=(len>>8)&255;out[bs+4]=(len>>16)&255;
+ for(z=0;z<(1+idx.length)*228;z++)put(0);
+ put(idx.length-1);idx.forEach(function(v){put(v)});for(z=idx.length+1;z<128;z++)put(0x20);
+ cols.forEach(function(){for(var q=0;q<0x90;q++)put(0)});cols.forEach(function(c){put(c[2],c[1],c[0])});i16(0);
+ return{bytes:new Uint8Array(out),w:B.w,h:B.h,n:B.cmds.filter(function(c){return c[0]==='S'}).length,colors:B.thr.length,j:B.nj}}
+
+var JPAL=[[0,0,0],[0,0,0],[255,255,255],[255,255,23],[255,102,0],[47,89,51],[35,115,54],[101,194,200],[171,90,150],[246,105,160],[255,0,0],[177,112,78],[11,47,132],[228,195,93],[72,26,5],[172,156,199],[252,242,148],[249,153,183],[250,179,129],[201,164,128],[151,5,51],[160,184,204],[127,194,28],[229,229,229],[136,155,155],[152,214,189],[178,225,227],[54,139,160],[79,131,171],[56,106,145],[7,22,80],[249,153,162],[249,103,107],[227,49,31],[226,161,136],[181,148,116],[228,207,153],[255,203,0],[225,173,212],[195,0,126],[128,0,75],[84,5,113],[177,5,37],[202,224,192],[137,152,86],[92,148,26],[0,49,20],[93,174,148],[76,191,143],[0,119,114],[89,91,97],[255,255,242],[177,88,24],[203,138,7],[152,108,128],[152,105,45],[77,52,25],[76,51,11],[51,32,10],[82,58,151],[13,33,126],[30,119,172],[178,221,83],[243,54,137],[222,100,158],[152,65,97],[76,86,18],[76,136,31],[228,222,121],[203,138,26],[203,162,28],[255,152,5],[252,178,87],[255,229,5],[240,51,31],[26,132,45],[56,108,174],[227,196,180],[227,172,129]];
+function evs(B,MAX){var out=[],x=0,y=0,first=true,afterC=false;
+ function mv(tx,ty,t){var dx=tx-x,dy=ty-y,n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/MAX)),px=x,py=y;
+  for(var k=1;k<=n;k++){var nx=Math.round(x+dx*k/n),ny=Math.round(y+dy*k/n);out.push({t:t,dx:nx-px,dy:ny-py,x:nx,y:ny});px=nx;py=ny}x=tx;y=ty}
+ B.cmds.forEach(function(c){if(c[0]==='C'){out.push({t:'C',x:x,y:y});afterC=true;return}
+  var tx=Math.round(c[1]),ty=Math.round(c[2]);
+  if(c[0]==='J'){if(!first&&!afterC)out.push({t:'T',x:x,y:y});mv(tx,ty,'J')}else mv(tx,ty,'S');
+  first=false;afterC=false});
+ out.push({t:'E',x:x,y:y});return out}
+function bnds(E){var a=1e9,b=1e9,c=-1e9,d=-1e9;E.forEach(function(e){if(e.t==='C'||e.t==='T'||e.t==='E')return;a=Math.min(a,e.x);b=Math.min(b,e.y);c=Math.max(c,e.x);d=Math.max(d,e.y)});return[a,b,c,d]}
+function strBytes(s,o){for(var i=0;i<s.length;i++)o.push(s.charCodeAt(i)&255)}
+function dstRec(x,y,f){y=-y;var b0=0,b1=0,b2=0;
+ if(f==='J')b2+=128;
+ if(f==='S'||f==='J'){b2+=3;
+  if(x>40){b2+=4;x-=81}if(x<-40){b2+=8;x+=81}if(x>13){b1+=4;x-=27}if(x<-13){b1+=8;x+=27}if(x>4){b0+=4;x-=9}if(x<-4){b0+=8;x+=9}if(x>1){b1+=1;x-=3}if(x<-1){b1+=2;x+=3}if(x>0){b0+=1;x-=1}if(x<0){b0+=2;x+=1}
+  if(y>40){b2+=32;y-=81}if(y<-40){b2+=16;y+=81}if(y>13){b1+=32;y-=27}if(y<-13){b1+=16;y+=27}if(y>4){b0+=32;y-=9}if(y<-4){b0+=16;y+=9}if(y>1){b1+=128;y-=3}if(y<-1){b1+=64;y+=3}if(y>0){b0+=128;y-=1}if(y<0){b0+=64;y+=1}}
+ else if(f==='C')b2=0xC3;else if(f==='E')b2=0xF3;
+ return[b0,b1,b2]}
+function padL(s,n){s=String(s);while(s.length<n)s=' '+s;return s}
+function makeDST(B,name){var E=evs(B,121),o=[],recs=[],cc=0;
+ E.forEach(function(e){if(e.t==='T'){recs.push(dstRec(2,2,'J'),dstRec(-4,-4,'J'),dstRec(2,2,'J'))}
+  else if(e.t==='C'){cc++;recs.push(dstRec(0,0,'C'))}
+  else if(e.t==='E')recs.push(dstRec(0,0,'E'));else recs.push(dstRec(e.dx,e.dy,e.t))});
+ var b=bnds(E),last=E[E.length-1],ax=last.x,ay=-last.y;
+ strBytes('LA:'+(name+'                ').slice(0,16)+'\r',o);strBytes('ST:'+padL(recs.length,7)+'\r',o);strBytes('CO:'+padL(cc,3)+'\r',o);
+ strBytes('+X:'+padL(Math.abs(b[2]),5)+'\r',o);strBytes('-X:'+padL(Math.abs(b[0]),5)+'\r',o);strBytes('+Y:'+padL(Math.abs(b[3]),5)+'\r',o);strBytes('-Y:'+padL(Math.abs(b[1]),5)+'\r',o);
+ strBytes('AX:'+(ax>=0?'+':'-')+padL(Math.abs(ax),5)+'\r',o);strBytes('AY:'+(ay>=0?'+':'-')+padL(Math.abs(ay),5)+'\r',o);
+ strBytes('MX:+'+padL(0,5)+'\r',o);strBytes('MY:+'+padL(0,5)+'\r',o);strBytes('PD:'+padL('******',6)+'\r',o);
+ o.push(0x1A);while(o.length<512)o.push(0x20);
+ recs.forEach(function(r){o.push(r[0],r[1],r[2])});return new Uint8Array(o)}
+function makeEXP(B){var E=evs(B,127),o=[];
+ E.forEach(function(e){if(e.t==='S')o.push(e.dx&255,(-e.dy)&255);
+  else if(e.t==='J')o.push(0x80,0x04,e.dx&255,(-e.dy)&255);
+  else if(e.t==='T')o.push(0x80,0x80,0x07,0x00);
+  else if(e.t==='C')o.push(0x80,0x01,0x00,0x00)});
+ return new Uint8Array(o)}
+function makeJEF(B){var E=evs(B,127),o=[];function i32(v){o.push(v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255)}
+ var pal=[],lastIdx=-1;
+ B.thr.forEach(function(h){var c=tc(h),r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);
+  function near(ex){var best=1,bd=1e12;for(var k=1;k<JPAL.length;k++){if(k===ex)continue;var d=Math.pow(JPAL[k][0]-r,2)+Math.pow(JPAL[k][1]-g,2)+Math.pow(JPAL[k][2]-b,2);if(d<bd){bd=d;best=k}}return best}
+  var ix=near(-1);if(ix===lastIdx)ix=near(ix);pal.push(ix);lastIdx=ix});
+ var cc=pal.length,pc=1;E.forEach(function(e){if(e.t==='S')pc+=1;else if(e.t==='J')pc+=2;else if(e.t==='T')pc+=6;else if(e.t==='C')pc+=2});
+ var b=bnds(E),w=b[2]-b[0],h=b[3]-b[1],hw=Math.round(w/2),hh=Math.round(h/2);
+ var hoop=(w<500&&h<500)?1:(w<1260&&h<1100)?3:(w<1400&&h<2000)?2:(w<2000&&h<2000)?4:0;
+ function edge(ax,ay){if(Math.min(ax,ay)>=0){i32(ax);i32(ay);i32(ax);i32(ay)}else{i32(-1);i32(-1);i32(-1);i32(-1)}}
+ var d=new Date(),z=function(n){return(n<10?'0':'')+n};
+ i32(0x74+cc*8);i32(0x14);strBytes(''+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds()),o);o.push(0,0);
+ i32(cc);i32(pc);i32(hoop);i32(hw);i32(hh);i32(hw);i32(hh);edge(550-hw,550-hh);edge(250-hw,250-hh);edge(700-hw,1000-hh);edge(700-hw,1000-hh);
+ pal.forEach(function(v){i32(v)});for(var k=0;k<cc;k++)i32(0x0D);
+ E.forEach(function(e){if(e.t==='S')o.push(e.dx&255,(-e.dy)&255);
+  else if(e.t==='J')o.push(0x80,0x02,e.dx&255,(-e.dy)&255);
+  else if(e.t==='T'){for(var q=0;q<3;q++)o.push(0x80,0x02,0,0)}
+  else if(e.t==='C')o.push(0x80,0x01,0,0)});
+ o.push(0x80,0x10);return new Uint8Array(o)}
+function makeExport(fmt){if(fmt==='pes')return makePES();
+ var B=buildAuto();if(!B.thr.length)return null;var E=evs(B,127),b=bnds(E),bytes;
+ if(fmt==='dst')bytes=makeDST(B,(typeof PESNAME==='string'?PESNAME:'Design'));else if(fmt==='jef')bytes=makeJEF(B);else bytes=makeEXP(B);
+ return{bytes:bytes,w:b[2]-b[0],h:b[3]-b[1],n:E.filter(function(e){return e.t==='S'}).length,colors:B.thr.length,j:B.nj}}
+</script>
+<script>
+var img=null,svgOut='',$=function(i){return document.getElementById(i)};
+var smooth=['low','medium','high'];
+function tick(){$('ncv').textContent=($('nca').checked?'Auto: ':'Up to ')+$('nc').value;$('mgv').textContent=$('mg').value+' mm';
+$('smv').textContent=(($('sm').value)/10).toFixed(1)+' mm';$('spv').textContent=smooth[$('sp').value-1];$('btv').textContent=$('bt').value;$('dsv').textContent=$('ds').value+'%'}
+var G={},tm=0,SIMP=null,SIMTARGET=220,FULLW=0;
+function setGeom(){var v=$('hs').value,w,h;if(v==='custom'){w=Math.max(40,Math.min(400,+$('hw').value||100));h=Math.max(40,Math.min(400,+$('hh').value||100))}else{var a=v.split('x');w=+a[0];h=+a[1]}
+ HW=w;HH=h;var md=Math.max(w,h);PPM=Math.min(+$('q').value/100,1400/md);N=Math.round(md*PPM);UMAX=md*10;CS=UMAX/250;HWU=w*10;HHU=h*10;AF=Math.sqrt(w*h/10000);
+ var e=$('hoop').style;e.inset='auto';e.left='50%';e.top='50%';e.transform='translate(-50%,-50%)';e.width=(w*10/UMAX*100)+'%';e.height=(h*10/UMAX*100)+'%'}
+function sched(){tick();clearTimeout(tm);$('msg').textContent='Processing...';tm=setTimeout(build,60)}
+function prep(kk){
+ var w=img.w,h=img.h,k=1300/Math.max(w,h),cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k)),c=document.createElement('canvas');c.width=cw;c.height=ch;
+ var x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,cw,ch);x.drawImage(img.el,0,0,cw,ch);
+ img.key=kk;img.hasBg=false;img.wc=c;img.cb={x:0,y:0,w:cw,h:ch};
+ var m=$('bgm').value;if(m==='keep')return;
+ var id=x.getImageData(0,0,cw,ch),d=id.data,P=cw*ch,T=+$('bt').value*2.5,T2=T*T,sum={},best=null,bn=0,i,q;
+ function samp(i){var o=i*4,key=(d[o]>>3)*1024+(d[o+1]>>3)*32+(d[o+2]>>3),s=sum[key]||(sum[key]=[0,0,0,0]);s[0]+=d[o];s[1]+=d[o+1];s[2]+=d[o+2];s[3]++;if(s[3]>bn){bn=s[3];best=s}}
+ for(q=0;q<cw;q++){samp(q);samp((ch-1)*cw+q)}for(q=0;q<ch;q++){samp(q*cw);samp(q*cw+cw-1)}
+ var br=best[0]/best[3],bgc=best[1]/best[3],bb=best[2]/best[3],mask=new Uint8Array(P);
+ function near(i,t){var o=i*4,a=d[o]-br,b=d[o+1]-bgc,e=d[o+2]-bb;return a*a+b*b+e*e<=t}
+ if(m==='all'){for(i=0;i<P;i++)if(near(i,T2))mask[i]=1}
+ else{var stk=new Int32Array(P),sp=0;
+  var push=function(i){if(!mask[i]&&near(i,T2)){mask[i]=1;stk[sp++]=i}};
+  for(q=0;q<cw;q++){push(q);push((ch-1)*cw+q)}for(q=0;q<ch;q++){push(q*cw);push(q*cw+cw-1)}
+  while(sp){var j=stk[--sp],xx=j%cw;if(xx>0)push(j-1);if(xx<cw-1)push(j+1);if(j>=cw)push(j-cw);if(j<P-cw)push(j+cw)}}
+ var add=[],T3=T2*3.2;
+ for(i=0;i<P;i++)if(!mask[i]){var X=i%cw;if(((X>0&&mask[i-1])||(X<cw-1&&mask[i+1])||(i>=cw&&mask[i-cw])||(i<P-cw&&mask[i+cw]))&&near(i,T3))add.push(i)}
+ add.forEach(function(i){mask[i]=1});
+ var x0=cw,y0=ch,x1=-1,y1=-1,cm=0;
+ for(i=0;i<P;i++){if(mask[i]){cm++;var o=i*4;d[o]=0;d[o+1]=0;d[o+2]=0;d[o+3]=0}else{var X2=i%cw,Y=(i/cw)|0;if(X2<x0)x0=X2;if(X2>x1)x1=X2;if(Y<y0)y0=Y;if(Y>y1)y1=Y}}
+ x.putImageData(id,0,0);if(x1>=0)img.cb={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};img.hasBg=cm>0}
+function autoPal(data,maxN){
+ var cnt={},tot=0,o,W=N;
+ function same(o,p){if(p<0||p>=data.length||data[p+3]<128)return false;var a=data[o]-data[p],b=data[o+1]-data[p+1],c=data[o+2]-data[p+2];return a*a+b*b+c*c<=900}
+ for(o=0;o<data.length;o+=4){if(data[o+3]<128)continue;
+  var w=(same(o,o-4)&&same(o,o+4)&&same(o,o-4*W)&&same(o,o+4*W))?1:0.12,k=((data[o]>>3)<<10)|((data[o+1]>>3)<<5)|(data[o+2]>>3),e=cnt[k]||(cnt[k]=[0,0,0,0]);
+  e[0]+=data[o]*w;e[1]+=data[o+1]*w;e[2]+=data[o+2]*w;e[3]+=w;tot+=w}
+ if(!tot)return null;
+ var arr=Object.keys(cnt).map(function(k){var e=cnt[k];return{n:e[3],r:e[0]/e[3],g:e[1]/e[3],b:e[2]/e[3]}}).sort(function(a,b){return b.n-a.n});
+ function d2(p,q){return Math.pow(p.r-q.r,2)+Math.pow(p.g-q.g,2)+Math.pow(p.b-q.b,2)}
+ var K=Math.min(maxN,arr.length),cen=[{r:arr[0].r,g:arr[0].g,b:arr[0].b}];
+ while(cen.length<K){var bi=-1,bv=0;arr.forEach(function(c,i){var md=1e12;cen.forEach(function(p){var d=d2(p,c);if(d<md)md=d});if(c.n*md>bv){bv=c.n*md;bi=i}});if(bi<0)break;cen.push({r:arr[bi].r,g:arr[bi].g,b:arr[bi].b})}
+ var cw=[];
+ for(var it=0;it<8;it++){var s=cen.map(function(){return[0,0,0,0]});
+  arr.forEach(function(c){var bj=0,bd=1e12;cen.forEach(function(p,j){var d=d2(p,c);if(d<bd){bd=d;bj=j}});var q=s[bj];q[0]+=c.r*c.n;q[1]+=c.g*c.n;q[2]+=c.b*c.n;q[3]+=c.n});
+  cen=cen.map(function(p,j){var q=s[j];return q[3]?{r:q[0]/q[3],g:q[1]/q[3],b:q[2]/q[3]}:p});cw=s.map(function(q){return q[3]})}
+ var pal=cen.map(function(p,j){return{r:p.r,g:p.g,b:p.b,n:cw[j]}}),again=true;
+ while(again){again=false;outer:for(var i=0;i<pal.length;i++)for(var j=i+1;j<pal.length;j++)if(d2(pal[i],pal[j])<900){var p=pal[i],q=pal[j],n2=p.n+q.n||1;p.r=(p.r*p.n+q.r*q.n)/n2;p.g=(p.g*p.n+q.g*q.n)/n2;p.b=(p.b*p.n+q.b*q.n)/n2;p.n=n2;pal.splice(j,1);again=true;break outer}}
+ pal=pal.filter(function(p){return p.n>=tot*0.007}).sort(function(a,b){return b.n-a.n});
+ return pal.map(function(p){return{r:Math.round(p.r),g:Math.round(p.g),b:Math.round(p.b),a:255}})}
+function labelImage(data,P){
+ var W=N,n=P.length,lab=new Int16Array(W*W).fill(-1),flat=new Uint8Array(W*W),i,o;
+ function same(o,p){if(p<0||p>=data.length||data[p+3]<128)return false;var a=data[o]-data[p],b=data[o+1]-data[p+1],c=data[o+2]-data[p+2];return a*a+b*b+c*c<=900}
+ function near(o,mask){var b=-1,bd=1e9;for(var k=0;k<n;k++){if(mask&&!(mask&(1<<k)))continue;var q=P[k],a=data[o]-q.r,g=data[o+1]-q.g,c=data[o+2]-q.b,d=a*a+g*g+c*c;if(d<bd){bd=d;b=k}}return b}
+ for(i=0;i<W*W;i++){o=i*4;if(data[o+3]<128)continue;if(same(o,o-4)&&same(o,o+4)&&same(o,o-4*W)&&same(o,o+4*W)){flat[i]=1;lab[i]=near(o,0)}}
+ var out=new Int16Array(W*W).fill(-1);
+ for(i=0;i<W*W;i++){o=i*4;if(data[o+3]<128)continue;if(flat[i]){out[i]=lab[i];continue}
+  var x=i%W,y=(i/W)|0,mask=0;
+  for(var dy=-3;dy<=3;dy++)for(var dx=-3;dx<=3;dx++){var xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=W)continue;var j=yy*W+xx;if(flat[j])mask|=1<<lab[j]}
+  out[i]=near(o,mask)}
+ return out}
+function comps(lab){var W=N,P=W*W,id=new Int32Array(P).fill(-1),sz=[],cl=[],stk=new Int32Array(P),n=0;
+ for(var s=0;s<P;s++){if(id[s]>=0)continue;var L=lab[s],sp=0,c=0;stk[sp++]=s;id[s]=n;
+  while(sp){var p=stk[--sp],x=p%W;c++;
+   if(x>0&&id[p-1]<0&&lab[p-1]===L){id[p-1]=n;stk[sp++]=p-1}
+   if(x<W-1&&id[p+1]<0&&lab[p+1]===L){id[p+1]=n;stk[sp++]=p+1}
+   if(p>=W&&id[p-W]<0&&lab[p-W]===L){id[p-W]=n;stk[sp++]=p-W}
+   if(p<P-W&&id[p+W]<0&&lab[p+W]===L){id[p+W]=n;stk[sp++]=p+W}}
+  sz.push(c);cl.push(L);n++}
+ return{id:id,sz:sz,cl:cl,n:n}}
+function mergeSmall(lab,thr){var W=N,P=W*W,merged=0;
+ for(var pass=0;pass<5;pass++){var C=comps(lab),small=[],any=false;
+  for(var c=0;c<C.n;c++){small[c]=C.sz[c]<thr;if(small[c])any=true}
+  if(!any)break;
+  var con={};
+  function add(a,b){if(!small[a])return;var m=con[a]||(con[a]={});m[b]=(m[b]||0)+1}
+  for(var p=0;p<P;p++){var a=C.id[p],x=p%W;if(x<W-1){var b=C.id[p+1];if(a!==b){add(a,b);add(b,a)}}if(p<P-W){var b2=C.id[p+W];if(a!==b2){add(a,b2);add(b2,a)}}}
+  var nl={},ch=0;
+  Object.keys(con).forEach(function(k){var a=+k,best=-1,bv=0;Object.keys(con[k]).forEach(function(q){var b=+q;if((C.sz[b]>C.sz[a]||(C.sz[b]===C.sz[a]&&b>a))&&con[k][q]>bv){bv=con[k][q];best=b}});if(best>=0){nl[a]=C.cl[best];ch++}});
+  if(!ch)break;
+  for(p=0;p<P;p++){var a2=C.id[p];if(small[a2]&&nl[a2]!==undefined)lab[p]=nl[a2]}
+  merged+=ch}
+ return merged}
+function countFg(lab){var C=comps(lab),n=0;for(var c=0;c<C.n;c++)if(C.cl[c]>=0)n++;return n}
+function simplify(lab,P,thr,target){
+ var mult=[1,2.5,6,15,40],info={from:countFg(lab),merged:0,colors:P.length};
+ for(var round=0;round<8;round++){
+  for(var li=0;li<mult.length;li++){info.merged+=mergeSmall(lab,Math.round(thr*mult[li]));if(countFg(lab)<=target){info.to=countFg(lab);info.lv=li;info.colors2=P.length;return{lab:lab,P:P,info:info}}}
+  if(P.length<=2)break;
+  var bi=0,bj=1,bd=1e12;for(var i=0;i<P.length;i++)for(var j=i+1;j<P.length;j++){var d=Math.pow(P[i].r-P[j].r,2)+Math.pow(P[i].g-P[j].g,2)+Math.pow(P[i].b-P[j].b,2);if(d<bd){bd=d;bi=i;bj=j}}
+  P[bi]={r:Math.round((P[bi].r+P[bj].r)/2),g:Math.round((P[bi].g+P[bj].g)/2),b:Math.round((P[bi].b+P[bj].b)/2),a:255};
+  P.splice(bj,1);for(var p=0;p<lab.length;p++){var v=lab[p];if(v===bj)lab[p]=bi;else if(v>bj)lab[p]=v-1}}
+ info.to=countFg(lab);info.colors2=P.length;return{lab:lab,P:P,info:info}}
+function paint(data,lab,P){for(var i=0;i<lab.length;i++){var o=i*4;if(lab[i]<0){data[o+3]=0;data[o]=data[o+1]=data[o+2]=0}else{var q=P[lab[i]];data[o]=q.r;data[o+1]=q.g;data[o+2]=q.b;data[o+3]=255}}}
+function build(){
+ if(!img)return;tick();
+ setGeom();var rm=$('bgm').value!=='keep',kk=$('bgm').value+'|'+$('bt').value;if(img.key!==kk)prep(kk);
+ var c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+ if(!rm){x.fillStyle='#fff';x.fillRect(0,0,N,N)}
+ var m=$('mg').value*PPM,cb=img.cb,sMax=Math.min((HW*PPM-2*m)/cb.w,(HH*PPM-2*m)/cb.h),pct=+$('ds').value/100,s=sMax*pct,w=cb.w*s,h=cb.h*s;
+ FULLW=cb.w*sMax/PPM;$('dsv').textContent=Math.round(pct*100)+'% ('+(w/PPM).toFixed(0)+' x '+(h/PPM).toFixed(0)+' mm)';if(document.activeElement!==$('dw'))$('dw').value=Math.round(w/PPM);
+ x.drawImage(img.wc,cb.x,cb.y,cb.w,cb.h,(N-w)/2,(N-h)/2,w,h);
+ var d=x.getImageData(0,0,N,N),mm=PPM;
+ if(rm){var dd=d.data;for(var o=0;o<dd.length;o+=4){if(dd[o+3]<128){dd[o]=dd[o+1]=dd[o+2]=dd[o+3]=0}else dd[o+3]=255}}
+ var ap=autoPal(d.data,$('nca').checked?($('pre').value==='photo'?20:16):+$('nc').value);
+ var opts={numberofcolors:+$('nc').value+(rm&&img.hasBg?1:0),colorsampling:2,colorquantcycles:6,
+  pathomit:Math.round($('sm').value/10*mm*4),ltres:[0.5,1,2][$('sp').value-1],qtres:[0.5,1,2][$('sp').value-1],
+  blurradius:Math.min(5,Math.round([0,2,4][$('sp').value-1]*PPM/5)),blurdelta:20,strokewidth:0,roundcoords:2,viewbox:true,desc:false,linefilters:false};
+ SIMP=null;if(ap&&ap.length){var lab=labelImage(d.data,ap),sm=simplify(lab,ap,Math.max(20,Math.round($('sm').value*$('sm').value*4*PPM*PPM/100)),Math.round(SIMTARGET*AF));SIMP=sm.info;paint(d.data,sm.lab,sm.P);if($('nca').checked){$('nc').value=Math.max(2,Math.min(24,sm.P.length));tick()}
+  opts.pal=sm.P.concat(rm&&img.hasBg?[{r:0,g:0,b:0,a:0}]:[]);opts.colorquantcycles=1}
+ G={};var raw=ImageTracer.imagedataToSVG(d,opts),paths=[],cols={},re=/<path[^>]*?fill="rgb\((\d+),(\d+),(\d+)\)"[^>]*?opacity="([\d.]+)"[^>]*?d="([^"]*)"[^>]*\/>/g,k;
+ while((k=re.exec(raw))){var r=+k[1],g=+k[2],b=+k[3];
+  if(+k[4]<0.5)continue;
+  var hx='#'+[r,g,b].map(function(v){return('0'+v.toString(16)).slice(-2)}).join('');
+  cols[hx]=1;(G[hx]=G[hx]||[]).push(k[5]);paths.push(1)}
+ remapColors();renderSVG();
+ $('msg').textContent=paths.length?'Ready to download.':'Nothing to stitch with these settings.';$('dl').disabled=$('pes').disabled=!paths.length;
+ report();if(mode==='stitches')drawStitch(true)}
+var PESNAME='Design',FNAME='design',lastU=null;
+function loadFile(f){
+ if(!f||!(/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(f.name||''))){$('msg').textContent='That is not an image file. Try PNG, JPG, GIF, WebP, BMP or SVG.';return}
+ if(lastU)URL.revokeObjectURL(lastU);var u=lastU=URL.createObjectURL(f),i=new Image(),nm=(f.name||'pasted-image').replace(/\.[^.]*$/,'');
+ i.onload=function(){var w=i.naturalWidth||i.width||500,h=i.naturalHeight||i.height||500;img={el:i,w:w,h:h};
+  PESNAME=nm.replace(/[^\x20-\x7e]/g,'').slice(0,8)||'Design';FNAME=nm.replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,40)||'design';
+  $('fn').textContent=f.name||'Pasted image';$('empty').hidden=true;sched()};
+ i.onerror=function(){$('msg').textContent='That file could not be read as an image. Try PNG, JPG, GIF, WebP, BMP or SVG.'};
+ i.src=u}
+$('f').addEventListener('change',function(e){loadFile(e.target.files[0])});
+['dragenter','dragover'].forEach(function(n){$('dz').addEventListener(n,function(){$('dz').classList.add('over')})});
+['dragleave','drop'].forEach(function(n){$('dz').addEventListener(n,function(){$('dz').classList.remove('over')})});
+window.addEventListener('dragover',function(e){e.preventDefault()});
+window.addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])});
+document.addEventListener('paste',function(e){var it=(e.clipboardData||{}).items||[];for(var j=0;j<it.length;j++)if(it[j].type.indexOf('image/')===0){loadFile(it[j].getAsFile());break}});
+$('hs').addEventListener('change',function(){$('cs').hidden=$('hs').value!=='custom'});
+$('dw').addEventListener('input',function(){var v=+$('dw').value;if(FULLW>0&&v>0){$('ds').value=Math.max(10,Math.min(100,Math.round(v/FULLW*100)));sched()}});
+$('dfit').addEventListener('click',function(){$('ds').value=100;sched()});
+$('nc').addEventListener('input',function(){$('nca').checked=false;tick()});
+['ds','hs','hw','hh','nc','nca','mg','sm','sp','bgm','bt','q'].forEach(function(id){$(id).addEventListener('input',sched)});
+['gp','jl','ol'].forEach(function(id){$(id).addEventListener('input',function(){restitch()})});
+function applyTheme(m){document.documentElement.setAttribute('data-theme',m);$('th').textContent=m==='dark'?'Light mode':'Dark mode';$('th').setAttribute('aria-pressed',m==='dark'?'true':'false');
+ $('th').setAttribute('aria-label',m==='dark'?'Switch to light mode':'Switch to dark mode');var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',m==='dark'?'#121816':'#f4f6f6');try{localStorage.setItem('theme',m)}catch(e){}}
+applyTheme(document.documentElement.getAttribute('data-theme')||'light');
+$('th').addEventListener('click',function(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')});
+var FMT={pes:'PES keeps your exact thread colors.',dst:'DST has no thread colors. Your machine shows its own color-change stops in this order: Thread 1 first. Use the thread list above.',jef:'JEF stores the nearest Janome thread colors.',exp:'EXP has no thread colors. Your machine shows its own color-change stops in this order: Thread 1 first. Use the thread list above.'};
+function fmtUI(){var f=$('fmt').value;$('pes').textContent='Download '+f.toUpperCase()+' file';$('fmth').textContent=FMT[f]}
+$('fmt').addEventListener('change',fmtUI);fmtUI();
+$('pes').addEventListener('click',function(){
+ var fm=$('fmt').value,r=makeExport(fm);if(!r){$('msg').textContent='Nothing to stitch. Lower the minimum detail size or add colors.';return}
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.bytes],{type:'application/octet-stream'}));
+ a.download=FNAME+'-'+HW+'x'+HH+'mm.'+fm;document.body.appendChild(a);a.click();a.remove();
+ $('msg').textContent=fm.toUpperCase()+' saved: '+(r.w/10).toFixed(1)+' x '+(r.h/10).toFixed(1)+' mm, '+r.n+' stitches, '+r.colors+' colors, '+r.j+' trims. Select a hoop with at least a '+HW+' x '+HH+' mm stitch area on your machine.'});
+$('dl').addEventListener('click',function(){
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svgOut],{type:'image/svg+xml'}));
+ a.download=FNAME+'-'+HW+'x'+HH+'mm.svg';document.body.appendChild(a);a.click();a.remove()});
+var SB=null,mode='stitches',showJ=false,anim=0;
+function setMode(m){mode=m;$('stage').classList.toggle('st',m==='stitches');$('sw').hidden=m!=='stitches';
+ $('t1').setAttribute('aria-pressed',m==='shapes');$('t2').setAttribute('aria-pressed',m==='stitches');if(m==='stitches')drawStitch(true)}
+function drawStitch(reset){
+ cancelAnimationFrame(anim);var sl=$('sl'),c=$('sc').getContext('2d');c.clearRect(0,0,1000,1000);var K=1000/UMAX;
+ if(!img){$('slv').textContent='';return}
+ if(!SB){SB=buildAuto();SB.ns=SB.cmds.filter(function(k){return k[0]==='S'}).length}
+ if(reset||+sl.max!==SB.ns){sl.max=SB.ns;sl.value=SB.ns}
+ var lim=+sl.value,ci=0,px=500,py=500,n=0,col=tc(SB.thr[0]);$('slv').textContent=lim+' / '+SB.ns;c.lineCap='round';
+ for(var i=0;i<SB.cmds.length;i++){var k=SB.cmds[i];
+  if(k[0]==='C'){ci++;col=tc(SB.thr[ci]);continue}
+  var x=500+k[1]*K,y=500+k[2]*K;
+  if(k[0]==='S'){if(n>=lim)break;n++;c.strokeStyle=col;c.lineWidth=Math.max(1.4,3*K);c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke()}
+  else if(showJ){c.strokeStyle='rgba(120,120,120,.5)';c.lineWidth=1;c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke()}
+  px=x;py=y}}
+$('t1').addEventListener('click',function(){setMode('shapes')});
+$('t2').addEventListener('click',function(){setMode('stitches')});
+$('sl').addEventListener('input',function(){drawStitch()});
+$('jp').addEventListener('click',function(){showJ=!showJ;this.setAttribute('aria-pressed',showJ);drawStitch()});
+$('pl').addEventListener('click',function(){if(!SB)return;var ns=SB.ns,t0=null;cancelAnimationFrame(anim);
+ function f(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/5000);$('sl').value=Math.round(ns*p);var a=anim;drawStitchKeep();if(p<1)anim=requestAnimationFrame(f)}
+ $('sl').value=0;anim=requestAnimationFrame(f)});
+function drawStitchKeep(){var a=anim;drawStitch();anim=a}
+var PRE={auto:{nc:16,sm:4,sp:1,gp:4,jl:'auto',ol:'all',q:1000,mg:6},logo:{nc:6,sm:5,sp:1,gp:4,jl:'auto',ol:'all',q:1000,mg:6},art:{nc:14,sm:3,sp:1,gp:4,jl:'auto',ol:'all',q:1000,mg:6},text:{nc:3,sm:3,sp:1,gp:3,jl:'auto',q:1000,mg:6},photo:{nc:20,sm:4,sp:2,gp:4,jl:'auto',ol:'all',q:1000,mg:6}};
+function applyPre(){var p=PRE[$('pre').value];for(var k in p)$(k).value=p[k];tick();if(img)sched()}
+$('pre').addEventListener('change',applyPre);$('rs').addEventListener('click',applyPre);
+function rgbOf(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+function remapColors(){var old=CMAP,nw={};Object.keys(G).forEach(function(h){if(old[h]){nw[h]=old[h];return}
+ var best=null,bd=2025,a=rgbOf(h);Object.keys(old).forEach(function(k){var b=rgbOf(k),d=Math.pow(a[0]-b[0],2)+Math.pow(a[1]-b[1],2)+Math.pow(a[2]-b[2],2);if(d<bd){bd=d;best=k}});if(best)nw[h]=old[best]});CMAP=nw}
+function renderSVG(){var ps=[];Object.keys(G).forEach(function(hx){G[hx].forEach(function(d){ps.push('<path fill="'+tc(hx)+'" stroke="none" d="'+d+'"/>')})});
+ svgOut='<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.max(HW,HH)+'mm" height="'+Math.max(HW,HH)+'mm" viewBox="0 0 '+N+' '+N+'">\n'+ps.join('\n')+'\n</svg>';
+ var st=$('stage'),old=st.querySelector('svg');if(old)old.remove();
+ st.insertAdjacentHTML('afterbegin',svgOut.replace(/^<\?xml[^>]*>\s*/,'').replace(/ width="[0-9.]+mm" height="[0-9.]+mm"/,''))}
+function renderPal(){if(!SB||!SB.thr.length){$('pal').innerHTML='<p class="hint">No thread colors yet.</p>';return}
+ $('pal').innerHTML=SB.thr.map(function(h,i){var c=tc(h);return'<div class="th"><input type="color" value="'+c+'" data-k="'+h+'" aria-label="Thread '+(i+1)+' color"><span>Thread '+(i+1)+'</span><code>'+c+'</code><button class="sec mini" data-r="'+h+'"'+(c===h?' hidden':'')+'>Reset</button></div>'}).join('')}
+function recolor(){renderSVG();if(mode==='stitches')drawStitch()}
+$('pal').addEventListener('input',function(e){var k=e.target.dataset.k;if(!k)return;CMAP[k]=e.target.value;var r=e.target.parentNode;r.querySelector('code').textContent=e.target.value;r.querySelector('[data-r]').hidden=e.target.value===k;recolor()});
+$('pal').addEventListener('click',function(e){var k=e.target.dataset.r;if(!k)return;delete CMAP[k];renderPal();recolor()});
+$('rc').addEventListener('click',function(){CMAP={};renderPal();recolor()});
+function restitch(){if(!img)return;report();if(mode==='stitches')drawStitch(true)}
+function report(){
+ if(!img)return;SB=buildAuto();SB.ns=SB.cmds.filter(function(k){return k[0]==='S'}).length;renderPal();var r=$('rep');
+ if(!SB.thr.length){r.innerHTML='<p class="note warn" style="margin:0">Nothing to stitch with these settings. Lower the smallest detail or keep more colors.</p>';return}
+ var mins=Math.max(1,Math.round(SB.ns/650+SB.thr.length+SB.nj*0.08)),n=[];
+ if(SB.ns>40000*AF)n.push('Very dense design. Use fewer colors or a larger smallest detail so it sews faster and stays soft.');
+ if(SB.nj>300*AF)n.push('This design has many separate parts, so it needs extra trims. Fewer colors will reduce them.');
+ if(SIMP&&(SIMP.merged>0||SIMP.colors2<SIMP.colors))n.push('INFO:Fine detail was simplified so it sews cleanly: '+SIMP.merged.toLocaleString()+' tiny patches were blended into their neighbors'+(SIMP.colors2<SIMP.colors?' and the colors were reduced from '+SIMP.colors+' to '+SIMP.colors2:'')+'.');
+ if(SB.level>0)n.push('INFO:Stitches were also made a little lighter'+(SB.dropped?' and '+SB.dropped+' very small specks were left out':'')+' to keep the design easy to sew.');
+ if(SB.thr.length>10)n.push('INFO:This design uses '+SB.thr.length+' thread colors, so expect '+(SB.thr.length-1)+' color changes while sewing.');
+var HOOPS=[[100,100,'4 x 4 in (100 x 100 mm)'],[110,110,'5.5 in magnetic (110 x 110 mm)'],[130,180,'5 x 7 in (130 x 180 mm)'],[145,145,'6.5 in magnetic (145 x 145 mm)'],[150,250,'6 x 10 in (150 x 250 mm)'],[200,200,'200 x 200 mm'],[200,300,'8 x 12 in (200 x 300 mm)'],[241,356,'9.5 x 14 in (241 x 356 mm)']],dw=SB.w/10,dh=SB.h/10,cur=HW*HH,sug=null;
+ HOOPS.forEach(function(h){if(!sug&&h[0]*h[1]<cur*0.8&&((h[0]>=dw+12&&h[1]>=dh+12)||(h[0]>=dh+12&&h[1]>=dw+12)))sug=h});
+ if(sug)n.push('INFO:This design is '+dw.toFixed(0)+' x '+dh.toFixed(0)+' mm. A smaller hoop such as '+sug[2]+' would hold it with 6 mm of clearance and keep the fabric tighter.');
+ if(SB.ns<300)n.push('Very few stitches. The details may be too small for this hoop. Check the preview.');
+ function S(v,l){return'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'}
+ var warns=n.filter(function(x){return x.indexOf('INFO:')!==0}),infos=n.filter(function(x){return x.indexOf('INFO:')===0}).map(function(x){return x.slice(5)});
+ r.innerHTML='<div class="stats">'+S((SB.w/10).toFixed(0)+' x '+(SB.h/10).toFixed(0)+' mm','design size')+S(SB.ns.toLocaleString(),'stitches')+S(SB.thr.length,'thread colors')+S(SB.nj,'trims')+S('~'+mins+' min','sewing time')+'</div>'+
+ (warns.length?warns.map(function(x){return'<p class="note warn">'+x+'</p>'}).join(''):'<p class="note ok">Looks good. The design fits the hoop and we found no problems.</p>')+
+ infos.map(function(x){return'<p class="note">'+x+'</p>'}).join('')+
+ '<p class="note" style="color:var(--mut)">Tip: this file includes underlay, tie-in and tie-off stitches, and pull compensation. Use stabilizer and test on scrap fabric first.</p>'}
+applyPre();tick();
+</script></body></html>
